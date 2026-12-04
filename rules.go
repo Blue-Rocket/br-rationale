@@ -21,7 +21,8 @@ var (
 // test reads its sources and fails when this list and they disagree.
 var builtinRules = []string{
 	"W-09", "W-14", "W-15", "W-19", "W-20", "W-21", "W-22", "W-23", "W-24",
-	"W-30", "W-33", "W-34", "W-37", "W-41", "W-56", "W-59", "W-65",
+	"W-10", "W-30", "W-33", "W-34", "W-37", "W-41", "W-56", "W-59", "W-65",
+	"W-81", "W-84",
 }
 
 // RulesCitedIn returns each rule ID cited inside a Go string literal in src.
@@ -72,13 +73,6 @@ func (c *Checker) RuleIndexProblems() ([]string, error) {
 	cited := map[string]string{} // ID to what reports it
 	for _, id := range builtinRules {
 		cited[id] = "br-rationale"
-	}
-	if s := c.Cfg.Spec; s != nil {
-		for _, id := range []string{s.Rules.Citation, s.Rules.Dates, s.Rules.Decisions} {
-			if id != "" {
-				cited[id] = ConfigFile
-			}
-		}
 	}
 	for _, w := range append(append([]WordRule{}, c.Cfg.Words.Banned...), c.Cfg.Words.Required...) {
 		cited[w.Rule] = ConfigFile

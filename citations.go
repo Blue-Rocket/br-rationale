@@ -202,10 +202,10 @@ func (c *Checker) CitationProblems(src string, t *Targets) []string {
 			}
 		}
 	}
-	if t.Sections != nil && c.Cfg.Spec.Rules.Citation != "" {
+	if t.Sections != nil {
 		for _, m := range sectionCitation.FindAllStringSubmatchIndex(src, -1) {
 			if s := src[m[2]:m[3]]; !t.Sections[s] {
-				report(m[0], "cites §%s, which is not a section of the specification (%s)", s, c.Cfg.Spec.Rules.Citation)
+				report(m[0], "cites §%s, which is not a section of the specification (W-10)", s)
 			}
 		}
 	}

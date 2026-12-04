@@ -23,7 +23,7 @@ subtree is in place, and "cogmer" means cogmer's `docs/writing.md`.
 | W-07 | numbers with units | br-rationale | none |
 | W-08 | name a mechanism by what it does | br-rationale | "our word" is "the project's word"; the example drops "the view" |
 | W-09 | cite only what exists | br-rationale | none |
-| W-10 | § names a section of the specification | cogmer | none; `rationale.json` gives the § check this ID |
+| W-10 | § names a section of the specification | br-rationale | none; it applies only where `rationale.json` names a specification |
 | W-11 | give every reference a few words | br-rationale | none |
 | W-12 | bullets only for real lists | br-rationale | none |
 | W-13 | backticks only for code | br-rationale | none |
@@ -53,7 +53,7 @@ subtree is in place, and "cogmer" means cogmer's `docs/writing.md`.
 | W-38 | a partial change rewrites the earlier entry | br-rationale | none |
 | W-39 | a rewrite keeps every fact | br-rationale | none |
 | W-40 | one decision per entry | br-rationale | none |
-| W-41 | a decision never points to open work | br-rationale | its last sentence, on the specification, joins cogmer's W-83 |
+| W-41 | a decision never points to open work | br-rationale | its last sentence, on the specification, joins W-83 |
 | W-42 | evidence is cited by its commit | br-rationale | "a behavior in `cmd/cogmer/behaviors.go`" is "recorded where the documents map says"; the map's row names `behaviors.go` |
 | W-50 | an open item names the problem | br-rationale | the example is a neutral command |
 | W-51 | a long open item holds other detail | br-rationale | none |
@@ -70,21 +70,22 @@ subtree is in place, and "cogmer" means cogmer's `docs/writing.md`.
 | W-72 | a behavior check's error | cogmer | none |
 | W-75 | `README.md` | cogmer | none |
 | W-76 | `plugin/README.md` | cogmer | none |
-| W-80 | one requirement per paragraph | cogmer | none |
-| W-81 | the specification carries no dates | cogmer | none; `rationale.json` gives the check this ID |
-| W-82 | every requirement has a benefit | cogmer | none |
-| W-83 | no status and no plan in the specification | cogmer | gains W-41's sentence on the specification |
-| W-84 | the specification cites no decision | cogmer | none; `rationale.json` gives the check this ID |
-| W-85 | a change to what the user experiences changes the specification | cogmer | none |
-| W-86 | the specification names no field | cogmer | none |
+| W-80 | one requirement per paragraph | br-rationale | the example is a neutral server |
+| W-81 | the specification carries no dates | br-rationale | none |
+| W-82 | every requirement has a benefit | split: br-rationale and cogmer | br-rationale keeps the benefit to the user or the product owner; the privacy and decentralization sentence, citing D-115, is cogmer's W-82a |
+| W-83 | no status and no plan in the specification | br-rationale | gains W-41's sentence on the specification; `docs/open.md` is "the open list" |
+| W-84 | the specification cites no decision | br-rationale | none |
+| W-85 | a change to what the user experiences changes the specification | br-rationale | none |
+| W-86 | the specification names no field | br-rationale | the example is a neutral order and account |
 | W-90 | the form of a commit message | br-rationale | none |
 | W-91 | a commit that records evidence | br-rationale | `docs/open.md` is "the open list" |
 
-The sections without an ID move the same way. "The reader", "Where a thing is written",
-the decision template with its paragraph on "not built", and "Enforcement" are in
-br-rationale, in neutral words. cogmer's `docs/writing.md` keeps "Enforcement in
-cogmer", which says what `rationale.json` configures for the specification and the
-behavior registry.
+The rules on a specification apply in br-rationale only to a project whose
+`rationale.json` names one, and cogmer's does. The sections without an ID move the same
+way. "The reader", "Where a thing is written", the decision template with its paragraph
+on "not built", and "Enforcement" are in br-rationale, in neutral words. cogmer's
+`docs/writing.md` keeps "Enforcement in cogmer", which says what `rationale.json`
+configures for the specification and the behavior registry.
 
 ## Where everything else goes
 
@@ -116,10 +117,12 @@ behavior registry.
    the words for people (W-01a), the number of participants, and "local-first".
 6. Point citations of a general rule "in `docs/writing.md`" at `rationale/writing.md`:
    `CLAUDE.md` (W-42), `docs/CLAUDE.md`, and the working material in `docs/work/`.
+   D-115 (a centralized component must trace to a disclosed tradeoff) cites "W-82 in
+   `docs/writing.md`" for a benefit to the builders not counting, which is W-82a there.
 7. Run `go test ./cmd/cogmer -run 'TestRationale|TestCitations|TestBehaviorReliance|TestDecisionLog'`.
 
-Seven moved tombstones name `docs/writing.md`. Five of them name a target that now
-lives in `rationale/writing.md`: W-22, W-42, the heading "Enforcement", which two name,
-and the heading "Where a thing is written". The check resolves a moved tombstone's target in every rules file,
-so they pass unchanged; rewriting them to name `rationale/writing.md` is the
-maintainer's choice.
+Seven moved tombstones name `docs/writing.md`. Six of them name a target that now
+lives in `rationale/writing.md`: W-22, W-42, W-85, the heading "Enforcement", which two
+name, and the heading "Where a thing is written". The check resolves a moved
+tombstone's target in every rules file, so they pass unchanged; rewriting them to name
+`rationale/writing.md` is the maintainer's choice.

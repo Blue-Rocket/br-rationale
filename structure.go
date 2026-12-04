@@ -69,15 +69,11 @@ func (c *Checker) StructureProblems(doc string, src []byte) []string {
 			return ast.WalkSkipChildren, nil
 		case *ast.Text:
 			if isSpec {
-				if cfg.Spec.Rules.Dates != "" {
-					for _, m := range isoDate.FindAllIndex(n.Segment.Value(src), -1) {
-						report(n.Segment.Start+m[0], "a date; the specification says what must be true, not when (%s)", cfg.Spec.Rules.Dates)
-					}
+				for _, m := range isoDate.FindAllIndex(n.Segment.Value(src), -1) {
+					report(n.Segment.Start+m[0], "a date; the specification says what must be true, not when (W-81)")
 				}
-				if cfg.Spec.Rules.Decisions != "" {
-					for _, m := range c.decisionCite.FindAllIndex(n.Segment.Value(src), -1) {
-						report(n.Segment.Start+m[0], "cites a decision; a requirement states what must be true without the log (%s)", cfg.Spec.Rules.Decisions)
-					}
+				for _, m := range c.decisionCite.FindAllIndex(n.Segment.Value(src), -1) {
+					report(n.Segment.Start+m[0], "cites a decision; a requirement states what must be true without the log (W-84)")
 				}
 			}
 		}

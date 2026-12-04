@@ -27,8 +27,8 @@ decided by the maintainer; until then no license is granted.
 
 A project keeps what is its own: its values, the patterns it has selected, its
 specification, its decisions, its documents map, and a rules file for the documents
-only it has, such as a specification or a registry of what it relies on in other
-software.
+only it has, such as a registry of what it relies on in other software. The rules on
+a specification are in `writing.md`, and apply only to a project that names one.
 
 ## Taking it in
 
@@ -103,7 +103,7 @@ number of directories.
 | `roles` | `open`, `work`, `explanations`, `patterns`, `values`, `agent`, a list of files loaded into every agent session, and `documents_map`, the file that holds the documents map |
 | `decisions` | the project's decision log: `prefix` such as `D-`, `dir`, and `areas`, the areas file |
 | `external_decisions` | other repositories' logs this one cites: `cite_as` such as `public D-`, `prefix`, `root` (that repository's checkout), `dir`, and `optional` |
-| `spec` | a specification whose numbered headings a § citation names: `path`, and in `rules` the IDs of the project's rules for its citations, dates and decisions |
+| `spec` | `path`, the project's specification, whose numbered headings a § citation names; the rules on a specification, W-10 and W-80 to W-86, apply only when it is set |
 | `registries` | lists of IDs that documents cite: `name`, `cite` (a regular expression), `ids_file` and `ids_pattern` to read the IDs, and `document` and `heading` for a generated document |
 | `commit_citations` | whether each `<commit>:<path>` is checked against git |
 | `words` | `banned` and `required` patterns, each with `message`, `rule` and optional `documents` |
@@ -149,7 +149,8 @@ check fails when two files index one ID.
 - A rule for the documents only one project has lives in that project's rules file. A
   rule that was project-specific when the rules were split out of that project keeps
   its number below W-100, and `writing.md` never gives that number to another rule. A
-  new project rule takes a number from W-500.
+  project rule made general moves into `writing.md` under the same ID. A new project
+  rule takes a number from W-500.
 - A rule split in two keeps its ID in `writing.md` for the general half, and the
   project's half takes the same ID with a letter, such as W-01a for the words a
   project uses for the people involved.

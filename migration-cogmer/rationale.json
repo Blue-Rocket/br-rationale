@@ -40,12 +40,7 @@
     "areas": "docs/decisions/areas.md"
   },
   "spec": {
-    "path": "Shared Claude Sessions.md",
-    "rules": {
-      "citation": "W-10",
-      "dates": "W-81",
-      "decisions": "W-84"
-    }
+    "path": "Shared Claude Sessions.md"
   },
   "registries": [
     {

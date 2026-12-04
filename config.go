@@ -93,18 +93,10 @@ type ExternalSet struct {
 	Optional bool `json:"optional"`
 }
 
-// Spec is a specification whose numbered headings a § citation names.
+// Spec is a specification whose numbered headings a § citation names. The
+// rules on a specification in writing.md apply only when one is configured.
 type Spec struct {
-	Path  string    `json:"path"`
-	Rules SpecRules `json:"rules"`
-}
-
-// SpecRules are the IDs of the project's own rules each specification check
-// reports. A check with no ID does not run.
-type SpecRules struct {
-	Citation  string `json:"citation"`  // a § names a section that exists
-	Dates     string `json:"dates"`     // the specification carries no dates
-	Decisions string `json:"decisions"` // the specification cites no decision
+	Path string `json:"path"`
 }
 
 // Registry is a list of IDs, kept elsewhere, that documents cite.

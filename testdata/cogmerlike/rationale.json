@@ -15,7 +15,7 @@
     "documents_map": "CLAUDE.md"
   },
   "decisions": {"prefix": "D-", "dir": "docs/decisions", "areas": "docs/decisions/areas.md"},
-  "spec": {"path": "docs/spec.md", "rules": {"citation": "W-10", "dates": "W-81", "decisions": "W-84"}},
+  "spec": {"path": "docs/spec.md"},
   "registries": [
     {
       "name": "behavior registry",

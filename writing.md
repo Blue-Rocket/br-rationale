@@ -18,6 +18,9 @@ rule here takes the next number from W-101. A project's new rule takes a number 
 W-500, or, where it narrows one rule here for that project, the ID of that rule with a
 letter, such as W-01a.
 
+The rules on a specification, W-10 and W-80 to W-86, apply only to a project whose
+`rationale.json` names one under `spec`, and their checks run only then.
+
 The paths below are the defaults. `rationale.json` can name others, and the checks
 read the paths it names.
 
@@ -34,6 +37,7 @@ read the paths it names.
 | W-07 | numbers with units, dates for observations | judgment |
 | W-08 | name a mechanism by what it does | judgment |
 | W-09 | cite only what exists | checked |
+| W-10 | § names a section of the specification | checked |
 | W-11 | give every reference a few words | judgment |
 | W-12 | bullets only for real lists | judgment |
 | W-13 | backticks only for code | judgment |
@@ -75,6 +79,13 @@ read the paths it names.
 | W-58 | a value states a commitment, not a technique | judgment |
 | W-59 | nothing cites a value or a pattern | checked |
 | W-65 | an explanation cites nothing | checked |
+| W-80 | one requirement per paragraph of the specification | judgment |
+| W-81 | the specification carries no dates | checked |
+| W-82 | every requirement is grounded in a benefit | judgment |
+| W-83 | the specification carries no status and no plan | judgment |
+| W-84 | the specification cites no decision | checked |
+| W-85 | a change to what the user experiences changes the specification with it | judgment |
+| W-86 | the specification names no field | judgment |
 | W-90 | the form of a commit message | judgment |
 | W-91 | a commit that records evidence says how it was run | judgment |
 
@@ -125,6 +136,9 @@ of the project's own has to appear ("watermark", "fence"), say what it is the fi
 time it appears in that item.
 
 W-09. Cite only what you have checked exists.
+
+W-10. The mark § always names a section of the specification. Refer to a section of
+the same document in words: "section 4", not "§4".
 
 W-11. Give every reference a few words. "D-054 (verification gates sync)", not
 "D-054".
@@ -468,6 +482,47 @@ cite. It says what the cited entry would have held instead. A citation has to be
 in step with the entry it names, and an explanation is written once and read long
 after.
 
+### A requirement in the specification
+
+W-80. State one requirement per paragraph, in the present tense: "The server stops
+only a process it has identified as one of its own." Give at most one sentence of
+reason. No evidence and no history. Evidence has a method, a date and a version, and a
+requirement has none, so evidence written as a requirement reads as timeless and goes
+stale without anything in the sentence saying so.
+
+W-81. The specification carries no dates.
+
+W-82. Every requirement is grounded in a benefit to the user or to the product
+owner, and its sentence of reason says what the benefit is and whose it is. A
+requirement that benefits neither does not belong in the specification. A project's
+rules file can narrow which benefit justifies a kind of requirement, as W-82a.
+
+W-83. The specification carries no status and no plan. Nothing in it says what is
+built, finished, partial, deferred or next, nothing orders the work, and nothing points
+to open work, as W-41 says of a decision: actions not yet taken are in the open list,
+and what has been built is the code. A requirement is stated the same way whether or
+not it is met yet. Status in the specification goes stale with every commit, and a
+reader cannot tell a requirement from a report.
+
+W-84. The specification is upstream of the decisions, and cites none of them. It is
+more concerned with describing the system as the user experiences it, constraining
+the system's boundaries, and avoiding negative outcomes. Decisions are smaller
+grained: they fill in what is too mundane for the specification, or too concerned
+with minute technical detail. A decision need not relate to the specification; one
+that does extends a requirement's implementation detail or details a necessary
+exception to it, and cites the requirement's § section. Nothing in this rule requires
+detail to be moved out of the specification. A requirement that pointed to a
+decision for its reason would read as unfinished wherever the log says more, and
+would point at a tombstone once the decision was withdrawn. Restating decisions in
+the specification instead fills it with detail no user experiences, and the two
+copies drift apart.
+
+W-85. A change to what the user experiences changes the specification in the same
+commit as the decision or the code that makes it.
+
+W-86. The specification names no field. It describes what a thing carries, such as
+an order's identifier or the account that placed it, and the code names the fields.
+
 ### A commit message
 
 ```text
@@ -527,7 +582,7 @@ a file in the decision directory, and each citation into another repository's de
 a file in that repository's checkout, which `external_decisions` names. A citation
 written with another set's prefix and without its name is reported, since a reader
 cannot tell which log it means. Each § must name a numbered heading or numbered step
-in the specification, when `spec` names one, and each citation of a registry an entry
+in the specification, when `spec` names one (W-10), and each citation of a registry an entry
 in it, when `registries` names one. Each `<commit>:<path>` must be a file that commit
 holds, when `commit_citations` is set. No document is exempt by default. A decision
 that was withdrawn keeps its tombstone, so citations of it still resolve.
@@ -541,8 +596,8 @@ specification's numbered headings, which § citations name, are exempt. No docum
 other than the open list and working material cites working material. The patterns
 document names no decision, nothing else a document may cite and not the project
 itself, and no document other than the agent instructions names the values or
-patterns document. A project's rules file can add checks on its specification, each
-reported under the ID of the project's rule, which `spec.rules` names. No length limit
+patterns document. The specification, when `spec` names one, carries no date (W-81)
+and cites no decision (W-84). No length limit
 is checked, because a limit is met most cheaply by compressing, which is the failure
 W-17 describes. The header rule is not such a limit: what it asks for is removing the
 header.
