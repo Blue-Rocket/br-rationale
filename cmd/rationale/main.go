@@ -30,14 +30,23 @@ const usage = `usage: rationale <command> [arguments]
                                 <path> whose quote is in its document, and
                                 write them to <path>.verified
   record-sync [<commit>]        record the br-rationale commit the subtree holds
-  hook pre-push                 the Claude Code PreToolUse hook on Bash that
-                                asks for decision-consistency and
+  test [--full]                 run the project's short suite, or its whole
+                                suite, and record the staged tree when it passes
+  hook bash                     the Claude Code PreToolUse hook on Bash: denies
+                                a git commit or git push joined to anything
+                                else, and asks for decision-consistency and
                                 values-review before a push
+  hook git-pre-commit           the git pre-commit hook: refuses a commit whose
+                                tree the tests have not passed
+  hook git-pre-push             the git pre-push hook: refuses a push whose
+                                trees the whole suite has not passed, running it
+                                on a commit that has no record
   version                       print the version
 
 Every command but version reads rationale.json from the nearest directory at or
 above the current one. check, review and verify-findings exit 1 when they find a
-problem, and 2 when they cannot run.
+problem, and 2 when they cannot run. test exits 1 when the tests fail or the
+files change while they run, and 2 when it cannot run them.
 `
 
 func main() {
@@ -59,15 +68,27 @@ func run(args []string, stdin io.Reader, stdout, stderr io.Writer) int {
 		return verifyFindings(args, stdout, stderr)
 	case "record-sync":
 		return recordSync(args, stdout, stderr)
+	case "test":
+		return testCommand(args, stdout, stderr)
 	case "hook":
-		if len(args) != 1 || args[0] != "pre-push" {
-			// Never 2: Claude Code reads exit status 2 from a PreToolUse hook as
-			// a refusal of the tool call.
-			fmt.Fprintln(stderr, "rationale: the only hook is pre-push")
-			return 1
+		name := ""
+		if len(args) > 0 {
+			name = args[0]
 		}
-		hookPrePush(stdin, stdout)
-		return 0
+		switch {
+		case name == "bash" && len(args) == 1:
+			hookBash(stdin, stdout)
+			return 0
+		case name == "git-pre-commit" && len(args) == 1:
+			return hookGitPreCommit(stderr)
+		case name == "git-pre-push":
+			// Git passes the remote's name and address, which the hook does not need.
+			return hookGitPrePush(stdin, stderr)
+		}
+		// Never 2: Claude Code reads exit status 2 from a PreToolUse hook as a
+		// refusal of the tool call. Git refuses on any status but 0.
+		fmt.Fprintln(stderr, "rationale: the hooks are bash, git-pre-commit and git-pre-push")
+		return 1
 	case "version", "-version", "--version":
 		fmt.Fprintf(stdout, "rationale %s\n", version)
 		return 0

@@ -75,5 +75,9 @@
   "subtree": {
     "dir": "rationale",
     "record": "rationale.sync"
+  },
+  "tests": {
+    "short": "scripts/test-and-record.sh",
+    "full": "scripts/test-and-record.sh --full"
   }
 }

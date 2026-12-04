@@ -4,7 +4,7 @@
       {
         "matcher": "Bash",
         "hooks": [
-          { "type": "command", "command": "\"$CLAUDE_PROJECT_DIR\"/rationale/bin/rationale hook pre-push" }
+          { "type": "command", "command": "\"$CLAUDE_PROJECT_DIR\"/rationale/bin/rationale hook bash" }
         ]
       }
     ]

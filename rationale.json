@@ -1,11 +1,12 @@
 {
   "guide": "writing.md",
   "documents": ["*.md"],
-  "citation_sources": ["*.md", "skills/*/SKILL.md", "hooks/*", "scripts/*", "bin/*", "cmd/**/*.go"],
+  "citation_sources": ["*.md", "skills/*/SKILL.md", "hooks/*", "githooks/*", "scripts/*", "bin/*", "cmd/**/*.go"],
   "roles": {"agent": ["agent.md"]},
   "commit_citations": true,
   "exempt": {
     "never": {"writing.md": "it quotes every word and mark it bans"}
   },
-  "project_names": ["br-rationale"]
+  "project_names": ["br-rationale"],
+  "tests": {"full": "go vet ./... && go test ./..."}
 }

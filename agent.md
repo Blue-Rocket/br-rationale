@@ -21,10 +21,15 @@
 - **Cite nothing you have not confirmed exists, and check what the entry says.** A
   citation can name an entry that exists and holds something other than what the
   citing text says of it, and only reading the entry shows that.
-- **Never commit past a failing test.** A pipeline such as
-  `go test ./... | tail && git commit` reports the status of its last command, so a
-  failing test does not stop the commit, and the test result has to gate the command
-  itself.
+- **Run the tests, `git commit` and `git push` each as a command of its own.** Run
+  the tests first, commit only once they have passed, and then push, because a commit
+  joined to a pipeline such as `go test ./... | tail && git commit` commits on the
+  pipeline's last status, so a failing test does not stop it. A hook in the project's
+  Claude Code settings denies a commit or a push joined to anything else. In a project
+  whose `rationale.json` names its tests, `rationale test` runs them and records the
+  tree that passed. A git pre-commit hook refuses a commit whose tree has no record,
+  whoever runs it, and a pre-push hook runs the whole suite on a commit it sends that
+  has none, and refuses the push when the suite fails.
 - **Check changed decisions against the rest before pushing them.** Whether a
   decision contradicts another, revives an alternative another rejected, or leaves an
   earlier entry unrewritten takes reading both, which is a judgment and not a test. So

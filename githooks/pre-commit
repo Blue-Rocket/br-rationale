@@ -1,0 +1,6 @@
+#!/bin/sh
+# Git's pre-commit hook: refuses a commit unless the project's tests have passed on
+# the tree it records, as rationale test records them. Git runs it when
+# core.hooksPath names this directory, or when a project's own pre-commit hook runs
+# it. git commit --no-verify skips it.
+exec "$(dirname "$0")/../bin/rationale" hook git-pre-commit

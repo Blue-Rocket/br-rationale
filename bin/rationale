@@ -13,13 +13,14 @@
 # script can serve the builds from a local directory. A project never sets it, and the
 # builds it serves are checked against checksums.txt like any other.
 #
-# Run as the Claude Code hook ("hook ..."), it fails open: when it cannot obtain a
+# Run as the Claude Code hook ("hook bash"), it fails open: when it cannot obtain a
 # build that matches, it lets the tool call through, as the hook does for anything it
-# cannot work out.
+# cannot work out. Run as a git hook ("hook git-..."), it fails closed: a commit or a
+# push whose check cannot run is refused, and git's --no-verify skips the hook.
 set -u -f
 
 hook=
-[ "${1:-}" = hook ] && hook=1
+[ "${1:-}" = hook ] && [ "${2:-}" = bash ] && hook=1
 
 fail() {
   echo "rationale: $*" >&2

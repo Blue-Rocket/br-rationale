@@ -49,6 +49,19 @@ type Config struct {
 	// regard to case.
 	ProjectNames []string `json:"project_names"`
 	Subtree      *Subtree `json:"subtree"`
+	// Tests are the commands that test the project, which rationale test runs
+	// and the git hooks require a record of.
+	Tests *Tests `json:"tests"`
+}
+
+// Tests names the project's test commands, each run with sh -c at the root. A
+// commit needs a record that Short passed on the tree it commits, and a push a
+// record that Full passed on the tree of each commit it sends.
+type Tests struct {
+	// Short is the suite a commit waits on. Without it, a commit waits on Full.
+	Short string `json:"short"`
+	// Full is the whole suite, which a push waits on.
+	Full string `json:"full"`
 }
 
 // Roles names the documents whose rules differ from the rest.
@@ -225,6 +238,9 @@ func Parse(data []byte) (*Config, error) {
 		if !ruleID.MatchString(w.Rule) {
 			return nil, fmt.Errorf("%s: word pattern %q needs the ID of the rule it enforces", ConfigFile, w.Pattern)
 		}
+	}
+	if c.Tests != nil && c.Tests.Full == "" {
+		return nil, fmt.Errorf("%s: tests needs a full command; short is optional and defaults to it", ConfigFile)
 	}
 	if c.Subtree != nil && (c.Subtree.Dir == "" || c.Subtree.Record == "") {
 		return nil, fmt.Errorf("%s: subtree needs a dir and a record", ConfigFile)

@@ -97,7 +97,9 @@ older decisions.
 | `readDecisionLog`, used by `decisions_test.go` | `rationale_test.go`, through the package |
 | `TestCitationsNameThingsThatExist`, which `CLAUDE.md` names | `rationale_test.go`, calling `CheckCitations` |
 | `.claude/skills/{writing-review,decisions,decision-consistency}` | links to `rationale/skills/` |
-| `.claude/hooks/decisions-before-push.sh` | `rationale/bin/rationale hook pre-push`, which reads the log's directory from `rationale.json` |
+| `.claude/hooks/decisions-before-push.sh` | `rationale/bin/rationale hook bash`, which reads the log's directory from `rationale.json` and also denies a commit or a push joined to another command |
+| `.githooks/pre-push` | `rationale/githooks/pre-push`, run from `.githooks/pre-push` |
+| `scripts/test-and-record.sh` | stays, named as both test commands in `rationale.json` |
 | the "How we work" items in `CLAUDE.md` that hold for any project | `rationale/agent.md`, imported with `@rationale/agent.md`; the cogmer items stay |
 | the "Where a thing gets written down" table | stays in `CLAUDE.md`, the only copy, which `roles.documents_map` in `rationale.json` names |
 | `docs/values.md`, `docs/patterns.md`, `docs/decisions/areas.md`, `docs/decisions/README.md` | stay in cogmer |
@@ -113,14 +115,15 @@ older decisions.
    `subtree` that `rationale.json` names, and commit `rationale.sync`.
 4. Replace the three skill directories with links, add a link for
    `rationale/skills/values-review`, and point `.claude/settings.json`'s `PreToolUse`
-   hook at `rationale/bin/rationale hook pre-push`, as `rationale/hooks/settings.json`
+   hook at `rationale/bin/rationale hook bash`, as `rationale/hooks/settings.json`
    does. `rationale.json` names `docs/values.md` in `roles.values`, so the hook then
    stops every push that sends a commit until `values-review` has run for the commit
    at its head. Run the skill once with the argument "existing decisions", and give
    its findings to the person.
 5. Replace the general "How we work" items in `CLAUDE.md` with `@rationale/agent.md`,
    and keep the cogmer items: the gated commit through `scripts/test-and-record.sh`,
-   the words for people (W-01a), the number of participants, and "local-first".
+   rewritten as "Testing before each commit and push" below says, the words for people
+   (W-01a), the number of participants, and "local-first".
 6. Rewrite the `CLAUDE.md` item "A change to what the user experiences changes the
    spec in the same commit (W-85)" to the narrower rule: a change that makes a
    requirement in the spec untrue, or gives the user something no requirement covers
@@ -139,4 +142,57 @@ older decisions.
    "Enforcement"), D-126 (rules that need a reader are reviewed by a skill,
    "Enforcement"), and D-100 (each document answers one question, "Where a thing is
    written"). D-122 (the two READMEs, W-75) names `docs/writing.md`, which holds W-75.
-9. Run `go test ./cmd/cogmer -run 'TestRationale|TestCitations|TestBehaviorReliance|TestDecisionLog'`.
+9. Make the git hooks rationale's, as "Testing before each commit and push" below
+   says.
+10. Run `go test ./cmd/cogmer -run 'TestRationale|TestCitations|TestBehaviorReliance|TestDecisionLog'`.
+
+## Testing before each commit and push
+
+cogmer keeps `scripts/test-and-record.sh`. It records where rationale's hooks read:
+`.git/suite-passed-short/<tree>` after the short suite, and `.git/suite-passed/<tree>`
+as well after `--full`, with `<tree>` the staged tree, which is what
+`rationale/bin/rationale test` writes. `migration-cogmer/rationale.json` names the
+script as both test commands, so `rationale test` runs it, and the pre-push hook runs
+`scripts/test-and-record.sh --full` in a checkout of a commit that has no record of the
+whole suite.
+
+1. Add `.githooks/pre-commit`, made executable, which runs rationale's:
+
+   ```sh
+   #!/bin/sh
+   exec rationale/githooks/pre-commit
+   ```
+
+   Every `git commit` then needs a record for its tree, whoever runs it. Without the
+   hook, only the `CLAUDE.md` item asks for one.
+2. Replace `.githooks/pre-push` with one that runs rationale's:
+
+   ```sh
+   #!/bin/sh
+   exec rationale/githooks/pre-push "$@"
+   ```
+
+   rationale's hook does what cogmer's does: it lets through a commit whose tree has a
+   record of the whole suite, and otherwise runs the whole suite in a temporary
+   worktree of that commit without git's `GIT_` variables. It runs the suite through
+   `scripts/test-and-record.sh --full` where cogmer's runs `cmd/suiterun` directly, and
+   it has no fallback to `go test ./...` for a commit older than `cmd/suiterun`.
+3. Keep the `SessionStart` hook in `.claude/settings.json` that sets `core.hooksPath`
+   to `.githooks`. The sentence that says so in `CLAUDE.md` moves into the item step 4
+   writes.
+4. Rewrite the `CLAUDE.md` item "Never commit or push past a failing test" to hold
+   only what is cogmer's, since `rationale/agent.md` holds the rule that the tests, a
+   commit and a push each run as a command of their own:
+
+   ```markdown
+   - **Test with `scripts/test-and-record.sh`, as a command of its own, after staging
+     every change.** It runs the suite with `-short` and records the staged tree as
+     passed, which the pre-commit hook in `.githooks` requires. Before a push, run it
+     with `--full`, since the pre-push hook requires the whole suite on the tree it
+     pushes, and otherwise runs it then, for as long as the whole suite takes.
+     `rationale/bin/rationale test` runs the same script, and refuses to run while a
+     file that is not ignored is untracked, where the script refuses only for the files
+     the build reads. Git runs the hooks in `.githooks` because the project's Claude
+     Code settings set `core.hooksPath` to `.githooks` at each session start, so a
+     clone used without Claude Code needs `git config core.hooksPath .githooks` once.
+   ```

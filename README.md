@@ -22,10 +22,14 @@ Apache License 2.0, in `LICENSE`.
   program can decide, `decisions` finds the decisions that govern an area,
   `decision-consistency` reads changed decisions against the others before a push, and
   `values-review` reads a change against the project's values before a push.
-- A push hook that stops a push changing the decision log until
+- A Claude Code hook on Bash that denies a `git commit` or a `git push` joined to any
+  other command, stops a push changing the decision log until
   `decision-consistency` has run for that commit, and, in a project that names a
   values file that exists, stops every push that sends a commit until `values-review`
   has run for the commit at its head.
+- `rationale test`, which runs the project's tests and records the tree that passed,
+  a git pre-commit hook that refuses a commit whose tree has no such record, and a git
+  pre-push hook that runs the whole suite before a push on a commit that has none.
 - `agent.md`, the working rules an agent needs in every session, for the project's
   `CLAUDE.md` to import.
 
@@ -64,8 +68,9 @@ symbolic link into the subtree, and did not list it once the link was removed (r
 that cannot use links, such as one checked out on Windows without them, copies the
 directories instead, and copies them again after each update.
 
-Add the push hook to `.claude/settings.json`, merging `hooks/settings.json` into the
-settings the project has. Import the agent's working rules in `CLAUDE.md`, with a line
+Add the Bash hook to `.claude/settings.json`, merging `hooks/settings.json` into the
+settings the project has. Name the project's tests in `rationale.json` and install the
+git hooks, as "Testing before each commit and push" describes. Import the agent's working rules in `CLAUDE.md`, with a line
 that holds only `@rationale/agent.md`.
 
 Last, with `subtree` set in `rationale.json`, run
@@ -111,16 +116,169 @@ check-docs:
 	rationale/bin/rationale check
 ```
 
-As a git pre-commit hook, in `.git/hooks/pre-commit`, made executable:
+To run the check before each commit, put it in the short test command. The git
+pre-commit hook requires a pass of that command, as "Testing before each commit and
+push" describes:
 
-```sh
-#!/bin/sh
-exec rationale/bin/rationale check -short
+```json
+"tests": {"short": "rationale/bin/rationale check -short && npm test", "full": "rationale/bin/rationale check && npm test"}
 ```
 
 In CI, run `rationale/bin/rationale check` as a step of its own. The launcher keeps the
 build it downloads in its cache directory, so a CI system that keeps
 `~/.cache/br-rationale` between runs downloads each version once.
+
+## Testing before each commit and push
+
+A commit waits on a pass of the project's short suite on the tree it records, and a
+push waits on a pass of the whole suite on the tree of the commit at the head of each
+ref it sends. The test
+result gates the commit only when the tests run as a command of their own: a commit
+joined to a pipeline, such as `go test ./... | tail && git commit`, commits on the
+pipeline's last status, so a failing test does not stop it. The git hooks read a
+record of the tree that passed, so they hold whoever commits, an agent or a person,
+and whatever command came before.
+
+The flow, each step a command of its own:
+
+1. Stage every change.
+2. Run `rationale/bin/rationale test`.
+3. Run `git commit`.
+4. Before pushing, run `rationale/bin/rationale test --full`.
+5. Run `git push`.
+
+### The record
+
+`rationale test` runs the `short` command from `tests` in `rationale.json`, and
+`rationale test --full` runs the `full` one, each with `sh -c` at the project's root.
+Before it runs anything, it refuses when a tracked file differs from what is staged or
+when a file that is not ignored is untracked, because the tests read the working tree
+and the record names the staged tree, and the two must hold the same files. It takes
+the staged tree with `git write-tree`, runs the command, and records nothing when the
+command fails or when the files changed while it ran. When the short suite passes, it
+writes a file named for the tree in `suite-passed-short/` in the git directory. When
+the whole suite passes, it writes one in `suite-passed/` as well, so a pass of the
+whole suite also lets a commit through. The file holds the command and the time, and
+the hooks read only whether it exists. The git directory is the one
+`git rev-parse --git-dir` names, so each linked worktree keeps its own records.
+
+After a commit, the staged tree is the commit's tree, so `rationale test --full` run
+after committing records the tree the pre-push hook checks.
+
+A project that runs its tests through a script of its own, which also records its
+passes, keeps the script. It names the script as the test command, or runs the script
+in place of `rationale test`, as long as the script writes the same files:
+`<git dir>/suite-passed-short/<tree>` for the short suite, and
+`<git dir>/suite-passed/<tree>` for the whole one, with `<tree>` the full hash
+`git write-tree` prints. The hooks accept a file of any content.
+
+Examples of `tests` in other languages:
+
+```json
+"tests": {"short": "npm test", "full": "npm test && npm run e2e"}
+```
+
+```json
+"tests": {"short": "python -m pytest -q -m 'not slow'", "full": "python -m pytest -q"}
+```
+
+```json
+"tests": {"full": "make test"}
+```
+
+### The git hooks
+
+`rationale hook git-pre-commit` refuses a commit unless the short suite, or the whole
+one, has passed on the tree the commit records. That tree is the index git commits
+from, which for `git commit -a` or a commit of named paths includes what was not
+staged. `rationale hook git-pre-push` refuses a push unless the whole suite has passed
+on the tree of the commit at the head of each ref it sends. A project whose
+`rationale.json` has no `tests` commits and pushes as before, and one whose
+`rationale.json` cannot be read is refused.
+
+The hooks are the scripts in `rationale/githooks/`. In a project with no hooks directory of
+its own, point git at it, once in each clone:
+
+```sh
+git config core.hooksPath rationale/githooks
+```
+
+A setting in `.git/config` is not committed, so a project that wants every clone set
+can set it from a Claude Code `SessionStart` hook, as a command that ends with
+`exit 0`, and say in its README that a clone used without Claude Code needs the
+command once.
+
+A project that already sets `core.hooksPath` to a directory of its own, such as
+`.githooks`, runs rationale's hooks from its own. A pre-commit hook runs rationale's
+and stops when it refuses:
+
+```sh
+#!/bin/sh
+rationale/githooks/pre-commit || exit 1
+# the project's own pre-commit checks follow
+```
+
+Git gives a pre-push hook the refs it pushes on standard input, which can be read only
+once, so a pre-push hook that runs more than one check saves the input first:
+
+```sh
+#!/bin/sh
+refs=$(cat)
+printf '%s\n' "$refs" | rationale/githooks/pre-push "$@" || exit 1
+# the project's own pre-push checks follow, reading "$refs"
+```
+
+Git 2.43.0 ran the pre-commit hook for `git commit`, including `--amend`, `-a` and the
+commit that concludes a merge with conflicts, and ran it for no clean merge, rebase,
+cherry-pick or revert (run on 2026-12-04 in a throwaway repository whose hooks
+directory held a pre-commit and a pre-merge-commit hook that each wrote a line to a
+log; the clean merge ran only the pre-merge-commit hook). Those commits are checked when they are
+pushed: their trees are new, and the pre-push hook tests the commit at the head of the
+push.
+
+The pre-push hook checks only the commit at the head of each ref, not each commit
+before it. Every commit made with `git commit` and without `--no-verify` passed the
+short suite already, and
+running the whole suite on each commit of a rebased branch would take one run for
+each commit. When the commit at the head has no record of the whole suite, the hook
+checks it out into a temporary worktree, runs the `full` command there without git's
+`GIT_` variables, and records the tree when the suite passes. When it fails, the hook
+prints the end of the log and the log's path, and refuses the push. A commit that is
+not checked out, such as the head of a branch pushed from another worktree, can be
+tested only in a checkout of that commit, which `rationale test` cannot make, and a
+merge or a rebase that nobody ran the tests on afterwards has no record either, so
+refusing without running the suite would leave such a push no way through. A push then takes as long as the whole suite, so run
+`rationale test --full` before it when the suite is slow.
+
+`git commit --no-verify` skips the pre-commit hook, for a commit a person means to make
+without the tests, such as work in progress that is not pushed. `git push --no-verify`
+skips the pre-push hook, for a push a person means to send without the whole suite.
+
+### The Claude Code check
+
+`rationale hook bash`, the hook in `hooks/settings.json`, denies a Bash command that
+runs `git commit` or `git push` together with anything else, joined by `&&`, `||`,
+`;`, `|`, `&`, a newline, a subshell or a command substitution. It parses the command
+as bash, so `&&` inside a quoted message or a heredoc is text and not an operator. It
+lets through:
+
+- a commit or a push alone, with assignments before it, git options such as
+  `-c user.name=…` or `-C <dir>`, and redirections such as `> log 2>&1`;
+- a message from a heredoc, given with `-F - <<'EOF'` or with `-m "$(cat <<'EOF' … EOF)"`,
+  since a command substitution that runs only `cat` is allowed;
+- `cd <dir> && git commit`.
+
+`cd <dir> &&` before a commit is allowed, rather than requiring `git -C <dir>`. The
+status of `cd` says only whether the directory exists, and `&&` stops the commit when
+the directory does not exist, so that status cannot stand in for a test result. An agent whose working directory
+does not carry over from one command to the next, such as a subagent, needs one of the
+two forms, and `cd` is the one an agent writes most often. `cd <dir>; git commit` is
+denied, since it commits in the wrong directory when `cd` fails.
+
+`rationale hook bash` lets through a command it cannot parse, and does not look inside
+`sh -c '…'`, an alias, or a wrapper such as `timeout`. The git hooks still refuse a
+commit from any of those whose tree has no record, and still run the whole suite
+before a push of one.
 
 ## The launcher
 
@@ -146,8 +304,11 @@ would run something the project never checked, and it would hide a failed downlo
 one machine that every other machine would meet. A Go project that wants no download
 calls the package from its tests.
 
-Run as the Claude Code hook, the launcher lets the push through when it cannot obtain
-a build that matches, as the hook does for anything it cannot work out.
+Run as the Claude Code hook, `hook bash`, the launcher lets the command through when it
+cannot obtain a build that matches, as the hook does for anything it cannot work out.
+Run as a git hook, `hook git-pre-commit` or `hook git-pre-push`, it refuses the commit
+or the push instead, because a git hook exists to stop what it cannot check, and git's
+`--no-verify` is the way past it.
 
 ## Configuration
 
@@ -173,6 +334,7 @@ number of directories.
 | `exempt` | `never` (a document and the reason), `not_yet_rewritten`, `citations` and `spelling` |
 | `project_names` | the names a pattern may not use |
 | `subtree` | `dir`, where the subtree is, and `record`, the sync record |
+| `tests` | `full`, the command that runs the whole suite, which a push waits on, and `short`, the suite a commit waits on, which defaults to `full`; each runs with `sh -c` at the project's root |
 
 A minimal configuration for a project with a decision log and an open list:
 

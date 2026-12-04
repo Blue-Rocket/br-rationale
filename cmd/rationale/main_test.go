@@ -179,7 +179,7 @@ func TestHookDeniesAPushOfUncheckedDecisions(t *testing.T) {
 
 	hook := func(stdin string) string {
 		t.Helper()
-		code, out, errOut := runIn(t, t.TempDir(), stdin, "hook", "pre-push")
+		code, out, errOut := runIn(t, t.TempDir(), stdin, "hook", "bash")
 		if code != 0 || errOut != "" {
 			t.Fatalf("the hook exited %d: %s", code, errOut)
 		}
@@ -226,7 +226,7 @@ func TestHookDeniesAPushOfUncheckedDecisions(t *testing.T) {
 // call, or "" when it let the call through.
 func denial(t *testing.T, stdin string) string {
 	t.Helper()
-	code, out, errOut := runIn(t, t.TempDir(), stdin, "hook", "pre-push")
+	code, out, errOut := runIn(t, t.TempDir(), stdin, "hook", "bash")
 	if code != 0 || errOut != "" {
 		t.Fatalf("the hook exited %d: %s", code, errOut)
 	}
@@ -430,7 +430,11 @@ func TestTheLauncherRunsOnlyAMatchingBuild(t *testing.T) {
 		t.Errorf("a refused download left %v in the cache", entries)
 	}
 	// As the hook, it lets the tool call through.
-	if code, _ := launch("hook", "pre-push"); code != 0 {
+	if code, _ := launch("hook", "bash"); code != 0 {
 		t.Errorf("as the hook, the launcher exited %d", code)
+	}
+	// As a git hook, it refuses the commit or the push.
+	if code, out := launch("hook", "git-pre-commit"); code != 1 || !strings.Contains(out, "refusing file://") {
+		t.Errorf("as the git hook, the launcher gave %d: %s", code, out)
 	}
 }

@@ -1,7 +1,6 @@
 package main
 
 import (
-	"encoding/json"
 	"fmt"
 	"io"
 	"os"
@@ -96,23 +95,17 @@ func recordSync(args []string, stdout, stderr io.Writer) int {
 	return 0
 }
 
-// hookPrePush is a Claude Code PreToolUse hook on Bash. Before a git push, it
-// denies the call and asks for each review the push still needs: the
-// decision-consistency skill when the push sends added or changed decisions, and
-// the values-review skill for any push that sends a commit, when the project
-// names a values file. A review has run for the commit being pushed when its
-// marker, a file named for that commit under its own directory in the git
-// directory, exists. It reads the decision log and the values file from
-// rationale.json at the project's root. It fails open: anything it cannot work
-// out lets the push through, and it writes nothing unless it denies.
-func hookPrePush(stdin io.Reader, stdout io.Writer) {
-	var in struct {
-		ToolInput struct {
-			Command string `json:"command"`
-		} `json:"tool_input"`
-	}
-	if err := json.NewDecoder(stdin).Decode(&in); err != nil || !strings.Contains(in.ToolInput.Command, "git push") {
-		return
+// reviewsBeforePush asks, before a git push, for each review the push still
+// needs: the decision-consistency skill when the push sends added or changed
+// decisions, and the values-review skill for any push that sends a commit, when
+// the project names a values file. A review has run for the commit being pushed
+// when its marker, a file named for that commit under its own directory in the
+// git directory, exists. It reads the decision log and the values file from
+// rationale.json at the project's root. It returns the reason to deny the call,
+// or "" to let it through, which it does for anything it cannot work out.
+func reviewsBeforePush(command string) string {
+	if !strings.Contains(command, "git push") {
+		return ""
 	}
 	start := os.Getenv("CLAUDE_PROJECT_DIR")
 	if start == "" {
@@ -120,11 +113,11 @@ func hookPrePush(stdin io.Reader, stdout io.Writer) {
 	}
 	root, err := rationale.FindRoot(start)
 	if err != nil {
-		return
+		return ""
 	}
 	cfg, err := rationale.Load(root)
 	if err != nil {
-		return
+		return ""
 	}
 	values := ""
 	if cfg.Roles.Values != "" {
@@ -133,15 +126,15 @@ func hookPrePush(stdin io.Reader, stdout io.Writer) {
 		}
 	}
 	if cfg.Decisions == nil && values == "" {
-		return
+		return ""
 	}
 	gitDir, err := git(root, "rev-parse", "--absolute-git-dir")
 	if err != nil {
-		return
+		return ""
 	}
 	head, err := git(root, "rev-parse", "HEAD")
 	if err != nil {
-		return
+		return ""
 	}
 	base, err := git(root, "rev-parse", "--abbrev-ref", "--symbolic-full-name", "@{upstream}")
 	if err != nil || base == "" {
@@ -165,21 +158,10 @@ func hookPrePush(stdin io.Reader, stdout io.Writer) {
 		}
 	}
 	if len(asks) == 0 {
-		return
+		return ""
 	}
-	reason := strings.Join(asks, " ") +
+	return strings.Join(asks, " ") +
 		" Each skill runs in a subagent and records that it ran. Report the findings to the user, and push again only if the user still wants to."
-	var deny struct {
-		HookSpecificOutput struct {
-			HookEventName            string `json:"hookEventName"`
-			PermissionDecision       string `json:"permissionDecision"`
-			PermissionDecisionReason string `json:"permissionDecisionReason"`
-		} `json:"hookSpecificOutput"`
-	}
-	deny.HookSpecificOutput.HookEventName = "PreToolUse"
-	deny.HookSpecificOutput.PermissionDecision = "deny"
-	deny.HookSpecificOutput.PermissionDecisionReason = reason
-	json.NewEncoder(stdout).Encode(deny)
 }
 
 // changedDecisions lists the decision files the commits after base add or change,
