@@ -73,8 +73,8 @@ changed decision.
    **Limits.** says does not hold.
 7. **A status the code does not bear out.** A changed or cited decision says "not built"
    and the code does what it decides, or says "active" and code that does what it decides
-   is missing, as the paragraph after the decision template in `writing.md` defines
-   the two. A decision that waits only on a step outside the program, such as a key
+   is missing, as the paragraph on the two statuses under the decision template's
+   heading in `writing.md` defines them. A decision that waits only on a step outside the program, such as a key
    signed elsewhere or a file a server must serve, is active, and an open item names
    that step; an open item that says such a decision becomes active once the step is
    taken is a finding. A decision that says "active" and that nothing in the code, the

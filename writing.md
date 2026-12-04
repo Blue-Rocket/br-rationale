@@ -335,20 +335,6 @@ project whose decisions cite another repository's decisions writes each such cit
 with the name `rationale.json` gives that set, such as "public D-054", so that a reader
 can tell which log it names.
 
-```markdown
-# D-NNN — <what was decided, as a statement>
-
-**Date:** YYYY-MM-DD · **Status:** active | not built · **Areas:** <one or more>
-
-**Decision.** <Two or three plain sentences: what we do, and the reason that
-persuaded us. The first sentence must make sense on its own.>
-
-**Rejected.**
-- *<Alternative.>* <Why not, in one or two sentences.>
-
-**Revisit when** <a condition somebody could observe>.
-```
-
 A decision is not built when the program built from the commit that holds it lacks
 code that does what it decides, and active when that code is written and tested. A
 decision whose code is written and tested is active even while what it decides waits
@@ -364,12 +350,28 @@ each follows.
 
 <a id="w-30" href="#index-w-30">↑ index</a>
 
-W-30. An entry follows this template: a **Date:** line whose status is "active" or
-"not built" and which ends with **Areas:**, a comma-separated list of one or more areas
-from the areas file, `docs/decisions/areas.md`, then **Decision.**, an optional
-**Rejected.**, an optional **Limits.** and an optional **Revisit when**, in that
-order, with any field the project's rules file adds in its place. Omit an optional
-field when it has nothing to hold.
+W-30. An entry follows this template:
+
+```markdown
+# D-NNN — <what was decided, as a statement>
+
+**Date:** YYYY-MM-DD · **Status:** active | not built · **Areas:** <one or more>
+
+**Decision.** <Two or three plain sentences: what we do, and the reason that
+persuaded us. The first sentence must make sense on its own.>
+
+**Rejected.**
+- *<Alternative.>* <Why not, in one or two sentences.>
+
+**Revisit when** <a condition somebody could observe>.
+```
+
+It has a **Date:** line whose status is "active" or "not built" and which ends with
+**Areas:**, a comma-separated list of one or more areas from the areas file,
+`docs/decisions/areas.md`, then **Decision.**, an optional **Rejected.**, an optional
+**Limits.** and an optional **Revisit when**, in that order, with any field the
+project's rules file adds in its place. Omit an optional field when it has nothing to
+hold.
 
 <a id="w-31" href="#index-w-31">↑ index</a>
 
@@ -486,6 +488,11 @@ has to be committed before anything can cite it.
 
 ### An item in the open list (`docs/open.md`)
 
+<a id="w-50" href="#index-w-50">↑ index</a>
+
+W-50. An item takes this form, and its opening sentence names the problem, not the
+fix:
+
 ```markdown
 **<The problem or task, in one sentence a reader could act on.>** <What happens
 now, observed or read from the code, with the date. Who it affects and how.>
@@ -494,10 +501,8 @@ now, observed or read from the code, with the date. Who it affects and how.>
 If something is unknown, say what would answer it.>
 ```
 
-<a id="w-50" href="#index-w-50">↑ index</a>
-
-W-50. The opening sentence names the problem, not the fix: "`status` on first use
-fails instead of answering", not "Make cli.sh exit 0".
+The opening sentence reads as "`status` on first use fails instead of answering",
+not "Make cli.sh exit 0".
 
 <a id="w-51" href="#index-w-51">↑ index</a>
 
@@ -526,11 +531,6 @@ teaches, the less of it still holds.
 
 ### A pattern (`docs/patterns.md`)
 
-```markdown
-<The rule, as an instruction any project could follow.> <Why it holds, in general
-terms.>
-```
-
 <a id="w-55" href="#index-w-55">↑ index</a>
 
 W-55. The patterns are a selection: general techniques, each of which could apply to
@@ -551,18 +551,27 @@ cannot be read in another project.
 <a id="w-57" href="#index-w-57">↑ index</a>
 
 W-57. A pattern states one rule, as an instruction, and then the reason it holds,
-never an example from this project. A pattern has no ID.
+never an example from this project:
+
+```markdown
+<The rule, as an instruction any project could follow.> <Why it holds, in general
+terms.>
+```
+
+A pattern has no ID.
 
 ### A value (`docs/values.md`)
+
+<a id="w-58" href="#index-w-58">↑ index</a>
+
+W-58. A value states a commitment about whom this project serves and what it owes
+them:
 
 ```markdown
 <The commitment, as a statement of what this project holds itself to.>
 ```
 
-<a id="w-58" href="#index-w-58">↑ index</a>
-
-W-58. A value states a commitment about whom this project serves and what it owes
-them. It is not a technique, so no mechanism follows from it alone, and it may name
+It is not a technique, so no mechanism follows from it alone, and it may name
 this project. A value has no ID.
 
 <a id="w-59" href="#index-w-59">↑ index</a>
@@ -643,6 +652,11 @@ an order's identifier or the account that placed it, and the code names the fiel
 
 ### A commit message
 
+<a id="w-90" href="#index-w-90">↑ index</a>
+
+W-90. A commit message takes this form, for somebody reading `git log` who wants to
+know whether this commit matters to them:
+
 ```text
 <What changed, in the imperative, under about 60 characters>
 
@@ -652,10 +666,7 @@ checked, if it was.>
 Co-Authored-By: …
 ```
 
-<a id="w-90" href="#index-w-90">↑ index</a>
-
-W-90. Write for somebody reading `git log` who wants to know whether this commit
-matters to them. Wrap at 72 columns. The body is usually 3 to 10 lines.
+Wrap it at 72 columns. The body is usually 3 to 10 lines.
 
 <a id="w-91" href="#index-w-91">↑ index</a>
 
