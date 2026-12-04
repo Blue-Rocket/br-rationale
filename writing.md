@@ -1,0 +1,588 @@
+# Writing
+
+How every document in a project that takes in br-rationale is written. Each kind of
+item has a template below. The rules before the templates apply to all of them.
+
+Every rule has an ID, and a failing check ends its message with the ID of the rule
+it enforces, so a failure leads to the rule. Each rule is either checked, meaning a
+test fails when the rule is broken, or judgment, meaning no program can tell and
+the writer applies it. The `writing-review` skill reviews the judgment rules.
+
+A project's own rules file holds the rules for the documents only that project has,
+in the same form as this guide, with an index of its own. `rationale.json` names it,
+and every check and skill reads it with this guide, so an ID names one rule within a
+project. IDs here are grouped by section, with gaps, and are never renumbered. A
+number below W-100 that this index does not list is never given to a new rule here,
+because a project's rules file may hold it. A new rule here takes the next number
+from W-100. A project's new rule takes a number from W-500, or, where it narrows one
+rule here for that project, the ID of that rule with a letter, such as W-01a.
+
+The paths below are the defaults. `rationale.json` can name others, and the checks
+read the paths it names.
+
+## Rule index
+
+| ID | rule | enforcement |
+|---|---|---|
+| W-01 | the words for the people involved | judgment |
+| W-02 | put the answer first, in each item, paragraph and list item | judgment |
+| W-03 | plain, complete sentences, one idea each | judgment |
+| W-04 | state the fact, not a saying about it | judgment |
+| W-05 | leave out the process | judgment |
+| W-06 | describe the system, not the change | judgment |
+| W-07 | numbers with units, dates for observations | judgment |
+| W-08 | name a mechanism by what it does | judgment |
+| W-09 | cite only what exists | checked |
+| W-11 | give every reference a few words | judgment |
+| W-12 | bullets only for real lists | judgment |
+| W-13 | backticks only for code | judgment |
+| W-14 | bold only for template fields, and openers in the open list and the agent instructions | checked |
+| W-15 | no header over a section of three lines or fewer | checked |
+| W-16 | do not restate in a closing sentence | judgment |
+| W-17 | keep an item short by leaving out kinds of detail | judgment |
+| W-18 | every claim is true of what it names | judgment |
+| W-19 | nothing durable cites working material | checked |
+| W-20 | no em-dash | checked |
+| W-21 | none of the words in the table | checked |
+| W-22 | a permitted judgment word carries a marker | checked |
+| W-23 | none of the other listed words | checked |
+| W-24 | no status decoration | checked |
+| W-25 | each fact is written in one document | judgment |
+| W-26 | a file loaded every session holds what no check covers | judgment |
+| W-27 | a present defect is written only in the open list | judgment |
+| W-28 | the decision log holds only decisions about the system | judgment |
+| W-29 | a rule says what to do and why | judgment |
+| W-30 | a decision has its fields, in order | checked |
+| W-31 | a decision's title states the decision | judgment |
+| W-32 | a decision describes only the present | judgment |
+| W-33 | a decision uses none of the history words | checked |
+| W-34 | an older entry's supporting facts each name a source | checked |
+| W-36 | **Rejected.** names only an alternative likely to be proposed again | judgment |
+| W-37 | a reversed decision becomes a tombstone | checked |
+| W-38 | a partial change rewrites the earlier entry | judgment |
+| W-39 | a rewrite keeps every fact | judgment |
+| W-40 | an entry records one decision | judgment |
+| W-41 | a decision never points to open work | checked |
+| W-42 | evidence is cited by the commit that recorded it | judgment |
+| W-50 | an open item names the problem | judgment |
+| W-51 | a long open item holds detail of another kind | judgment |
+| W-52 | delete a finished open item, and say in the deleting commit what it found | judgment |
+| W-53 | the open list groups items by milestone, and a finished one leaves no record | judgment |
+| W-55 | a pattern applies beyond this project, and this project follows it | judgment |
+| W-56 | a pattern names nothing in this repository | checked |
+| W-57 | a pattern states one rule, then its reason | judgment |
+| W-58 | a value states a commitment, not a technique | judgment |
+| W-59 | nothing cites a value or a pattern | checked |
+| W-65 | an explanation cites nothing | checked |
+| W-90 | the form of a commit message | judgment |
+| W-91 | a commit that records evidence says how it was run | judgment |
+| W-100 | the documents map is kept in one place | checked |
+
+## The reader
+
+The reader was not here when the work was done. They may be reading months later,
+with no memory of the session, looking for one answer. They may not write code, and
+they may be a person or a model working for one.
+
+W-01. Name the people involved with the words the project's rules file fixes, one
+word for each role, and use no word for two roles. A word that names two roles makes
+every sentence that uses it ambiguous. The project's rules file narrows this rule as
+W-01a.
+
+## Rules
+
+W-02. Put the answer first. The first sentence of any item, and of each paragraph
+and list item within it, says what is true, what was decided or what is wrong.
+Background, evidence and history come after it, and only if the reader needs them to
+trust or apply the answer. Never make the reader infer the point of a paragraph from
+its supporting details: state the point, then say why it is true.
+
+W-03. Write plain, complete sentences in paragraphs. Use one idea per sentence and
+the active voice. When a sentence needs a second reading, split it. Use a pronoun only
+where it can refer to one thing. Where it could refer to more than one, repeat the
+noun. This holds inside a sentence as much as between sentences: where a sentence
+holds a subject, an object or a noun in an earlier phrase, and the pronoun could mean
+any of them, write the noun.
+
+W-04. State the fact rather than a saying about it. "A check that cannot fail reads
+as protection" makes the reader work out the rule. "Every check has a test that
+makes it fail" states the rule.
+
+W-05. Leave out the process. Do not describe how you got to the answer ("Asked
+whether…", "Reading it closely turned up…", "The honest result is…"). If the route
+matters, because something was tried and failed, record what was tried and what
+happened.
+
+W-06. Describe what the system is, not what you changed. "The parser reads the
+config at startup", not "Updated the parser to read the config at startup". Change
+history belongs in commit messages.
+
+W-07. Give numbers with units, and dates for observations. "16s on 09-22", not "a
+few seconds". Say whether something was observed or only read from the code.
+
+W-08. Name a mechanism by what it does, not by the project's word for it. If a term
+of the project's own has to appear ("watermark", "fence"), say what it is the first
+time it appears in that item.
+
+W-09. Cite only what you have checked exists.
+
+W-11. Give every reference a few words. "D-054 (verification gates sync)", not
+"D-054".
+
+W-12. Use bullets only for real lists: options, steps in order, items to compare.
+Do not break an explanation into bullets.
+
+W-13. Use backticks only for things that appear in code or at a terminal:
+identifiers, file names, commands, environment variables. Not for emphasis.
+
+W-14. Use bold only for an item's opening sentence in the open list, for the opening
+sentence of a paragraph or a list item in the agent instructions, and for the field
+names the templates define. Nowhere else. In particular, do not open a paragraph with
+a bold label and a fragment ("**Where the code lives.** Signaling needs…"), and do
+not use bold for emphasis inside a sentence. If a thing needs a name and an
+explanation, write a sentence. The agent instructions, such as `CLAUDE.md`, are read
+by the model at the start of every session, and a bold opening sentence lets the
+model and a person who skims pick out each rule from its reasons.
+
+W-15. Use headers only on sections long enough to need one. A three-line section
+does not.
+
+W-16. Stop when the item has said what it needs to. Do not restate it in a closing
+sentence.
+
+W-17. Keep an item short by leaving out kinds of detail, never by compressing what
+belongs in it. Each template says what an item holds, and process, history and
+restated decisions are not among them. An item that holds only what belongs is not
+too long, whatever its length. An allusion or an aphorism in place of an
+explanation makes an item shorter and fails the reader.
+
+W-18. Every claim is true of what it names. A count, a line number, a quotation, and
+what a citation says its source holds must each match the source. When the source
+can change, as a line number or a count can, say which version the claim describes:
+a commit, or a date. A citation that resolves to a real entry but attributes to it
+something it does not say breaks this rule, although W-09's test passes.
+
+W-19. Working material lives in `docs/work/`. It serves one open item, such as a
+checkpoint of a rewrite in progress, and is deleted with that item. It may use the
+**Run:** and **Result:** fields to record a run. Nothing durable cites it, because
+the citation would outlive it: only the open list and other working material may.
+A fact in it that stays true after its item is done moves to a durable record or an
+open item before it is deleted.
+
+## Words and marks to avoid
+
+W-20. Do not use an em-dash. The one allowed is the one in a decision's heading,
+`# D-NNN — <title>`. The em-dash is banned for what it usually does: it lets a
+finished sentence carry a second idea, often as a twist or a reveal ("handshakes —
+seconds of work"), or holds a sentence open around an aside. Replacing it with a
+comma or a semicolon keeps that structure and defeats the rule. Split the sentence
+instead: use two sentences, or a colon only when what follows explains or lists what
+came before.
+
+W-21. Do not use the words in this table.
+
+| avoid | use instead |
+|---|---|
+| "load-bearing" | say what depends on it |
+| "honest", "honestly" | drop it; state the fact |
+| "the point", "is the point" | say what the thing is for |
+| "not merely" | "also", or two sentences |
+| a British spelling, such as "behaviour", "judgement" or "recognise" | the American spelling |
+
+W-22. Use "precisely" and "exactly" only where the word carries meaning, and
+"deliberately" only where it contrasts with an accident; otherwise drop it. A use
+that stays carries a marker directly after the word, giving the reason it stays.
+The marker is an HTML comment, so it does not show when the document is rendered:
+
+```markdown
+The relay was chosen deliberately<!-- writing: contrasts with an accident -->.
+```
+
+No other word takes a marker. Nothing in the text separates a permitted use from an
+emphatic one, so without a marker the test could only fail every use or none. A list
+of exceptions by file and line in the test would move with every edit above them,
+and would keep the reason away from the word it excuses. Nothing checks that a
+marker's reason is true.
+
+W-23. Also avoid: leverage, utilize, robust, seamless, comprehensive, ensure,
+nuanced, testament, tapestry, delve, crucial. Say what actually happens.
+
+W-24. No status decoration: no check marks, emoji, "Note:" or "Important:".
+
+A project's `rationale.json` can ban more words, each with its message and the ID of
+the project's rule that bans it.
+
+## Where a thing is written
+
+The documents map in `rationale.json` names each document and the question it
+answers.
+
+W-25. Write each fact in the one document whose question it answers, and nowhere
+else.
+
+W-100. The documents map is written once, in `rationale.json`, where the skills and
+the checks read it. The agent instructions show it as the table the package renders
+from it, and a check fails when the two differ. The agent instructions are loaded into
+every session, so the table there is the one an agent reads before it writes.
+
+W-26. A file loaded into every session, such as `CLAUDE.md`, holds only what no check
+covers: a prohibition, a judgment, a residual risk. Where a test covers a fact, the
+file points at the test and states the rule that depends on it, because the
+unchecked copy is the one that goes wrong without anybody seeing.
+
+W-27. A defect in the present code is written only in the open list. A sentence
+about what the code gets wrong is false once the defect is fixed, and in a decision
+or a specification it makes the text around it false with it.
+
+W-28. The decision log holds only decisions about the system: what it does, and the
+detail beneath any specification. How a document is written, where a thing is
+written, and how the documents are checked are rules in this guide or the project's
+rules file, where a rule and its reason can be corrected together. The log is a
+directory, one file for each decision, which every check of decisions reads.
+
+W-29. A rule in this guide states what to do. It gives a reason only where the rule
+would surprise a reader, and the reason says what the rule protects, in general
+terms, never what happened while the rule was absent. It names an alternative only
+where somebody would otherwise be likely to propose it again, in one sentence.
+
+## Templates
+
+### A decision (a file in `docs/decisions/`)
+
+A decision entry reminds a reader what was decided and what persuaded the project, in
+under a minute. It is not the story of how the decision was reached, and what was
+observed on the way is cited under W-42.
+
+`D-` stands for the project's decision prefix, which `rationale.json` names. A
+project whose decisions cite another repository's decisions writes each such citation
+with the name `rationale.json` gives that set, such as "public D-054", so that a reader
+can tell which log it names.
+
+```markdown
+# D-NNN — <what was decided, as a statement>
+
+**Date:** YYYY-MM-DD · **Status:** active | not built · **Areas:** <one or more>
+
+**Decision.** <Two or three plain sentences: what we do, and the reason that
+persuaded us. The first sentence must make sense on its own.>
+
+**Rejected.**
+- *<Alternative.>* <Why not, in one or two sentences.>
+
+**Revisit when** <a condition somebody could observe>.
+```
+
+A decision is not built when the program built from the commit that holds it lacks
+code that does what it decides, and active when that code is written and tested. A
+decision whose code is written and tested is active even while what it decides waits
+on a step outside the program, such as a key signed elsewhere, a file a server must
+serve or a service somebody must run, and the open list names that step. A status
+read this way changes with the code, and not with the step that lets users reach the
+code.
+
+A new entry has no **Support.** An older entry that has one keeps it until somebody
+rewrites the entry. **Limits.** is rare: an entry has one only when something that
+nothing checks could hurt a reader who did not know it.
+
+W-30. An entry follows this template: a **Date:** line whose status is "active" or
+"not built" and which ends with **Areas:**, a comma-separated list of one or more areas
+from the areas file, `docs/decisions/areas.md`, then **Decision.**, an optional
+**Rejected.**, an optional **Limits.** and an optional **Revisit when**, in that
+order. An older entry may also have **Support.** after **Decision.** Omit an optional
+field when it has nothing to hold.
+
+W-31. The title is the decision, not the topic: "`stop` finds a daemon by the
+addresses it holds", not "Stopping the daemon".
+
+W-32. An entry describes the decision as it stands now, so that a reader can
+understand what the project does with as little to hold in mind as possible. It says
+nothing about what was there before: not what the system used to do, not what this
+replaced, not who asked or what happened on the way. A decision states only what it
+decides. Something decided elsewhere appears only when the reader needs it to apply
+this one, and then as a citation with a few words, not restated.
+
+W-33. Words that describe the system as it stood when the decision was made
+("stays", "is kept", "continues to", "already", "no longer", "used to",
+"previously", "replaced") are history whatever their tense, and an entry uses none
+of them.
+
+W-34. Every item under an older entry's **Support.** has a source, and the source is
+where the fact is kept: a decision, anything else of a kind `rationale.json` lets a
+document cite, such as a section of a specification or an entry in a registry, a file
+named in backticks, a commit, or a URL. A commit is cited as `<commit>` for its
+message, or as `<commit>:<path>` for a file as that commit holds it. If the only
+record of a fact would be the decision itself, commit it first, usually in a commit
+message under W-91, and cite that commit.
+
+W-36. **Rejected.** names an alternative only where somebody would otherwise be
+likely to propose it again, which is the test W-29 sets for a rule. An alternative
+that nobody would propose again is left out, and an entry with none omits the field.
+
+W-37. When a decision reverses an earlier one, the earlier entry is replaced by a
+tombstone. A tombstone keeps the number and the title, so that references to it
+still resolve, and nothing else:
+
+```markdown
+# D-NNN — <original title>
+
+**Status:** withdrawn YYYY-MM-DD. Replaced by D-MMM (<words>).
+```
+
+The replacing decision's **Rejected.** names the withdrawn approach in words, not
+by its number, and says why it does not hold, citing the evidence under W-42. A
+withdrawn decision is the alternative most likely to be proposed again, and the
+reason against it has to stay where it can be corrected.
+
+A decision that W-28 places in a rules file becomes a tombstone of a second kind,
+naming the rules file and the rule that holds it, or the section when no one rule
+does:
+
+```markdown
+**Status:** moved YYYY-MM-DD to `<rules file>`, W-NN (<words>).
+**Status:** moved YYYY-MM-DD to `<rules file>`, "<heading>".
+```
+
+A decision that is a plan for the work rather than a decision about the system, such as
+an order to do things in, becomes a tombstone of a third kind. A plan is ephemeral
+(W-53), so nothing replaces it and nothing records it elsewhere:
+
+```markdown
+**Status:** removed YYYY-MM-DD: a plan for the work, not a decision about the system (W-53).
+```
+
+W-38. When a later decision changes only part of an earlier one, rewrite the earlier
+entry so that it states only what still holds, and name the removed part in the
+later decision's **Rejected.** in the same way. A later decision that makes an
+exception to an earlier one for a narrower case changes no part of it, so the earlier
+entry is left as it is, and the later one says it is an exception, citing the earlier
+one. The later entry states only how it departs from the earlier one, and neither
+restates the earlier one nor says where else it holds. An earlier entry then never has
+to name every exception made after it.
+
+W-39. When rewriting an entry, keep every fact, reference and number from the
+original, either in the entry or in the commit it now cites. Remove one
+only by saying in the commit message what was removed and why. An older entry
+rewritten to the current template drops its **Support.**, and the commit message says so.
+
+W-40. An entry records one decision. A second decision, one that has alternatives
+of its own and could be reversed without reversing the first, gets its own entry.
+Two signs that an entry holds more than one: a title joining two statements with a
+semicolon or "and", and a paragraph opening with a bold statement that is not a
+template field. When an entry is split, the decision most citations mean keeps the
+number, each other decision takes the next number, and every
+citation of the old number is checked against its few words (W-11) and pointed at
+the entry that now holds what it describes. A second decision that another entry
+already holds folds into that entry rather than taking a number. An entry that a later
+decision has changed in part is rewritten to what still holds (W-38) before it is
+split, so that nothing reversed is copied into a new entry.
+
+W-41. A decision never points to open work: not to the open list, not to working
+material in `docs/work/`, and not to a task in a tracker. Open work is deleted or
+closed when it is resolved, so a pointer to it is written knowing it will go stale.
+**Limits.** states the decision's scope, what it does not decide, which stays true
+after a later decision settles the question. The open item points the other way,
+citing the decision it concerns: "D-123 (finding a daemon by the addresses it holds)
+leaves undecided whether…".
+
+W-42. Evidence of a past run is cited by the commit that recorded it, as
+`<commit>:<path>` for a file or `<commit>` for a message, and no document retells it.
+What someone else's software does is recorded where the documents map says, and what
+the project's own code does is a test. A commit never changes, so a citation of it
+needs no upkeep, while a retelling is a new set of claims about the run that every
+edit has to check against the original again. A findings document kept in the tree
+is that retelling. A reader has to run `git show` to read the evidence, and evidence
+has to be committed before anything can cite it.
+
+### An item in the open list (`docs/open.md`)
+
+```markdown
+**<The problem or task, in one sentence a reader could act on.>** <What happens
+now, observed or read from the code, with the date. Who it affects and how.>
+
+<What would fix it. If there are several options, list them, each with its cost.
+If something is unknown, say what would answer it.>
+```
+
+W-50. The opening sentence names the problem, not the fix: "`status` on first use
+fails instead of answering", not "Make cli.sh exit 0".
+
+W-51. An item past about 25 lines usually holds detail of another kind: the record
+of a run belongs in a commit message (W-42), and the reasoning for a choice in a
+decision. A finding is something learned that bears on the item's problem, whether
+from a run, a document, the code or reasoning. A finding that says why the item is
+open, why a path is blocked or what an option costs stays in the item, with its
+source.
+
+W-52. Delete an item when it is done; never mark it done. The commit that deletes an
+item says what the item's findings were and what ended the item, and cites the
+commits that recorded the runs those findings rest on. A decision the item produced
+cites the deleting commit.
+
+W-53. The open list groups its items by milestone: a set of related functionality,
+named in a sentence that opens the milestone's section. The section is deleted with
+its last item, and nothing records or refers to a milestone once it is gone. An order
+for the remaining work, when one helps, is the order of the sections, and changes as
+the work does. A plan is ephemeral: the more of it is done, and the more the work
+teaches, the less of it still holds.
+
+### A pattern (`docs/patterns.md`)
+
+```markdown
+<The rule, as an instruction any project could follow.> <Why it holds, in general
+terms.>
+```
+
+W-55. The patterns are a selection: general techniques, each of which could apply to
+hundreds of other projects, chosen because they suit this project and followed by it.
+A pattern is stated in neutral, general terms. A pattern is a technique: a way of
+building, with a mechanism a reader can apply to code or data. A commitment about
+whom the project serves is a value, in `docs/values.md`. A choice that makes sense
+only here is a decision. A pattern this project does not follow belongs in no list
+of its.
+
+W-56. A pattern names nothing in this repository: no decision, nothing else a
+document may cite, such as a section of a specification, and not the project's name.
+A pattern stated in this project's terms goes stale when those terms change, and
+cannot be read in another project.
+
+W-57. A pattern states one rule, as an instruction, and then the reason it holds,
+never an example from this project. A pattern has no ID.
+
+### A value (`docs/values.md`)
+
+```markdown
+<The commitment, as a statement of what this project holds itself to.>
+```
+
+W-58. A value states a commitment about whom this project serves and what it owes
+them. It is not a technique, so no mechanism follows from it alone, and it may name
+this project. A value has no ID.
+
+W-59. Nothing cites a value or a pattern. No decision, specification section, open
+item or line of code refers to one: the agent instructions import both files, so
+every session reads them whole.
+
+### An explanation (`docs/explanations/`)
+
+An explanation walks a reader through how something works, in whatever form
+teaches it best. W-65 is the only rule in this guide that applies to it.
+
+W-65. An explanation cites nothing: no decision, and nothing else a document may
+cite. It says what the cited entry would have held instead. A citation has to be kept
+in step with the entry it names, and an explanation is written once and read long
+after.
+
+### A commit message
+
+```text
+<What changed, in the imperative, under about 60 characters>
+
+<What was wrong or missing, and how it showed. What changed. How it was
+checked, if it was.>
+
+Co-Authored-By: …
+```
+
+W-90. Write for somebody reading `git log` who wants to know whether this commit
+matters to them. Wrap at 72 columns. The body is usually 3 to 10 lines.
+
+W-91. A commit that records evidence for a decision to cite says, in its message or
+in a file it adds, when the run happened and on what machines and versions, what was
+done, enough to repeat it, what was seen, and what the run does not show. It records
+observations, never instructions: what to do about them goes in the open list.
+
+## Enforcement
+
+The checks are the Go package at the root of br-rationale. A project's test calls
+`rationale.CheckTree` with the project's root, which reads `rationale.json` there and
+runs each check below as a subtest. Each check is also a function of its own, such as
+`CheckCitations`, for a project that names its tests.
+
+`CheckWriting` checks every document a person reads, which `documents` in
+`rationale.json` names as globs. It reports each word and mark listed above, with its
+line, except that working material is not checked for spelling, since it quotes
+earlier text, and nor is a document `exempt.spelling` names. The project's own banned
+and required words are checked the same way.
+
+The check parses each document with `github.com/yuin/goldmark` and checks only the
+prose, because the rules govern prose and the documents quote code that breaks them:
+the decision template's own heading, with its em-dash, sits in a fenced block. Code
+spans, code blocks and text inside HTML blocks are not checked. goldmark is pure Go,
+so a project that builds with `CGO_ENABLED=0` still does. goldmark can split one
+sentence into several text nodes, so the check joins a document's prose before
+matching a phrase. Scanning lines with regular expressions would need its own handling
+for indented code, code spans and table cells, and each one missed reports a problem
+in text no rule governs.
+
+A use of "precisely", "exactly" or "deliberately" passes only with a marker
+directly after it (W-22). The check also reports a marker that gives no reason, and a
+marker that follows no word it can excuse.
+
+Documents not yet rewritten are listed in `exempt.not_yet_rewritten` and exempt. The
+check fails when a listed document passes, so that it comes off the list in the
+commit that rewrote it. A document that quotes every word it bans, such as a
+project's rules file, is listed in `exempt.never` with the reason. The word and
+structure checks skip the explanations directory. `CheckExplanations` checks only
+W-65 there, reading code spans as well as prose.
+
+`CheckCitations` checks every citation in the files `citation_sources` names, except
+those `exempt.citations` lists. Each citation of the project's own decisions must have
+a file in the decision directory, and each citation into another repository's decisions
+a file in that repository's checkout, which `external_decisions` names. A citation
+written with another set's prefix and without its name is reported, since a reader
+cannot tell which log it means. Each § must name a numbered heading or numbered step
+in the specification, when `spec` names one, and each citation of a registry an entry
+in it, when `registries` names one. Each `<commit>:<path>` must be a file that commit
+holds, when `commit_citations` is set. No document is exempt by default. A decision
+that was withdrawn keeps its tombstone, so citations of it still resolve.
+
+The structure check runs with the word check and on the same documents. Bold appears
+only as a template's field names, in decisions and working material, as the opening of
+an item in the open list, and as the opening of a paragraph or list item in the agent
+instructions. No header sits over a section of three lines or fewer; a document's
+title, the headers a template defines, a registry's generated headings and a
+specification's numbered headings, which § citations name, are exempt. No document
+other than the open list and working material cites working material. The patterns
+document names no decision, nothing else a document may cite and not the project
+itself, and no document other than the agent instructions names the values or
+patterns document. A project's rules file can add checks on its specification, each
+reported under the ID of the project's rule, which `spec.rules` names. No length limit
+is checked, because a limit is met most cheaply by compressing, which is the failure
+W-17 describes. The header rule is not such a limit: what it asks for is removing the
+header.
+
+`CheckDecisions` checks every decision, reading the log as Markdown so that a field
+name inside code does not count as the field. It checks W-30, W-33, W-34 and W-41 on
+each, reading each area against the areas file; for W-41 it rejects a mention of the
+open list or the working-material directory, or a link to a ClickUp, GitHub issue,
+Jira or Linear task. Every tombstone, whatever its number, must hold only its status
+line. A withdrawn entry must name the decision that replaced it, and that decision
+must have a **Rejected.**. A moved entry must name a rules file, and a rule or a
+heading that this guide or the project's rules file holds. A removed entry must say
+that it was a plan, with W-53. It also checks that each decision file holds one
+decision, that its name carries that decision's number and a slug of its title, that
+no number appears twice, and that each row of the areas file says what its area
+covers.
+
+`CheckRuleIndex` checks that the rule indexes and the checks agree. Every rule in an
+index has a paragraph starting with its ID in the same file, and no ID is indexed
+twice across the files. Every rule marked checked is reported by some check: this
+package's, one `rationale.json` gives an ID, or one in the files `rule_check_files`
+names, which cite the ID inside a Go string literal. Every ID a check reports is in
+an index and marked checked.
+
+`CheckDocumentsMap` checks W-100 in the file `documents_map_in` names. `CheckSync`
+checks that the subtree holds the br-rationale commit it was last synced to, as the
+README describes.
+
+The rules no test can decide are reviewed by the `writing-review` skill, which a
+person or an agent runs. Run it on a document before taking it off the exemption list,
+and on a change to a document before committing it. It runs the checks above on the
+named documents whether or not they are exempt, reviews the rest, and reports findings
+without changing anything. It reads this guide and the project's rules file in full
+each time and restates none of their rules. Every finding quotes the text it is about,
+and `VerifyFindings` drops any finding whose quote is not in the file, because a
+model's review can name text that does not exist. The review is not part of the test
+suite, because it would need the network and a model, cost money on every run, and
+give different results from run to run. Its judgment is not reproducible, and nothing
+runs it unless somebody asks.

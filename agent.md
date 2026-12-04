@@ -1,0 +1,43 @@
+## How we keep the reasoning written down
+
+- **Use the `decisions` skill before proposing a change to how anything here works.**
+  It finds the decisions that govern an area. They record why each choice was made,
+  and the alternatives somebody would be likely to propose again, and several choices
+  that look awkward have something depending on them. Add an entry whenever a real
+  choice about the system is made. Never renumber: a reversed decision becomes a
+  tombstone, and the reason for reversing it goes in the replacing decision's
+  Rejected field.
+- **Read the writing rules before writing any document or commit message**, and
+  follow them. They are br-rationale's `writing.md` and the project's rules file, which
+  `rationale.json` names, and they hold a template for each kind of item.
+- **Put each fact in the document the documents map names for its question.**
+  Putting an answer in the wrong document is how documents rot.
+- **Read the code before characterizing it.** A search result shows the line that
+  mentions something, not what the function does, so read the function.
+- **Check `git log` before concluding something was removed.** `git log -S` across
+  all commits answers "was this ever written?", which is a different question from
+  "is it here now?".
+- **Cite nothing you have not confirmed exists.** The citation check fails for a
+  citation that resolves to nothing, but not for one that resolves to an entry holding
+  something else, so check what the entry says.
+- **Never commit past a failing test.** A pipeline such as
+  `go test ./... | tail && git commit` reports the status of its last command, so a
+  failing test does not stop the commit, and the test result has to gate the command
+  itself.
+- **Check changed decisions against the rest before pushing them.** No test reads two
+  decisions against each other. A push that changes the decision log is stopped by a
+  hook in the project's Claude Code settings until the `decision-consistency` skill has
+  run for that commit, in a subagent, and its findings go to the person.
+- **Corrections are clean replacements.** Leave no superseded text, and do not narrate
+  what the old text said.
+- **Give every citation a few words**, such as "D-054 (verification gates sync)"
+  rather than "D-054", in conversation as well as in files.
+- **An open item is deleted when it is done, never marked done.** The open list groups
+  items by milestone, and nothing records a milestone once its last item is gone
+  (W-53).
+- **The decision log holds only decisions about the system.** How documents are
+  written, where a thing goes and how they are checked are rules in the writing rules
+  (W-28).
+- **Edit br-rationale's files in br-rationale, or send an edit made here back.** The
+  sync check in the whole suite fails while the subtree differs from the br-rationale
+  commit the project last synced to.

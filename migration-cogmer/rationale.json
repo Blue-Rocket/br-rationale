@@ -1,0 +1,125 @@
+{
+  "rules_files": [
+    "docs/writing.md"
+  ],
+  "rule_check_files": [
+    "cmd/cogmer/structure_test.go"
+  ],
+  "test_package": "./cmd/cogmer",
+  "documents": [
+    "*.md",
+    "docs/*.md",
+    "docs/decisions/*.md",
+    "docs/work/*.md",
+    "plugin/*.md"
+  ],
+  "citation_sources": [
+    "*.md",
+    "docs/*.md",
+    "docs/decisions/*.md",
+    "docs/work/*.md",
+    "cmd/cogmer/*.go",
+    "scripts/*",
+    "plugin/**/*.md",
+    "plugin/**/*.sh"
+  ],
+  "roles": {
+    "open": "docs/open.md",
+    "work": "docs/work",
+    "explanations": "docs/explanations",
+    "patterns": "docs/patterns.md",
+    "values": "docs/values.md",
+    "agent": [
+      "CLAUDE.md"
+    ]
+  },
+  "decisions": {
+    "prefix": "D-",
+    "dir": "docs/decisions",
+    "areas": "docs/decisions/areas.md"
+  },
+  "spec": {
+    "path": "Shared Claude Sessions.md",
+    "rules": {
+      "citation": "W-10",
+      "dates": "W-81",
+      "decisions": "W-84"
+    }
+  },
+  "registries": [
+    {
+      "name": "behavior registry",
+      "cite": "\\bB\\d{2}\\b",
+      "document": "docs/relied-on-behaviors.md",
+      "heading": "^B\\d{2}: "
+    }
+  ],
+  "commit_citations": true,
+  "exempt": {
+    "never": {
+      "docs/writing.md": "it quotes every word and mark it bans"
+    },
+    "not_yet_rewritten": [
+      "docs/open.md"
+    ],
+    "citations": []
+  },
+  "project_names": [
+    "cogmer"
+  ],
+  "documents_map_in": "CLAUDE.md",
+  "documents_map": [
+    {
+      "document": "`Shared Claude Sessions.md`",
+      "answers": "the system as the user experiences it, the constraints on the system's boundaries, and the negative outcomes it avoids (W-84)"
+    },
+    {
+      "document": "`docs/values.md`",
+      "answers": "what this project holds itself to"
+    },
+    {
+      "document": "`docs/patterns.md`",
+      "answers": "general patterns selected because they suit this project"
+    },
+    {
+      "document": "`docs/decisions/`",
+      "answers": "smaller-grained detail too mundane or technical for the spec, necessary exceptions to it, and why (W-84)"
+    },
+    {
+      "document": "`docs/writing.md`",
+      "answers": "how a document is written, where a thing goes, and how the documents are checked"
+    },
+    {
+      "document": "a commit, cited as `<commit>:<path>` or `<commit>` (W-42 in `docs/writing.md`)",
+      "answers": "what we observed when we tried it, where no test can hold the evidence"
+    },
+    {
+      "document": "`cmd/cogmer/behaviors.go`",
+      "answers": "what someone else's software does that we rely on"
+    },
+    {
+      "document": "`docs/open.md`",
+      "answers": "actions not yet taken, decisions not yet made"
+    },
+    {
+      "document": "`docs/work/`",
+      "answers": "material for one open item, deleted with it; nothing durable cites it"
+    },
+    {
+      "document": "`docs/explanations/`",
+      "answers": "how something works, walked through for a reader who has forgotten; cites nothing, and no other writing rule applies"
+    },
+    {
+      "document": "`README.md`",
+      "answers": "what somebody should know to use cogmer or work on it, before installing it (W-75)"
+    },
+    {
+      "document": "`plugin/README.md`",
+      "answers": "what somebody who has installed it needs"
+    }
+  ],
+  "subtree": {
+    "dir": "rationale",
+    "record": "rationale.sync"
+  }
+}

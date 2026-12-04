@@ -1,0 +1,126 @@
+# Taking br-rationale into cogmer
+
+This file and `migration-cogmer/` serve one change, cogmer taking in br-rationale, and
+are deleted from br-rationale once cogmer has. `migration-cogmer/` holds what cogmer's
+files become: `writing.md` is cogmer's `docs/writing.md`, holding only cogmer's rules,
+`rationale.json` goes at cogmer's root, `rationale_test.go.txt` is
+`cmd/cogmer/rationale_test.go`, and `structure_test.go.txt` is
+`cmd/cogmer/structure_test.go`, keeping only the W-71 check.
+
+## Where each rule lives
+
+Every ID keeps its meaning. "br-rationale" means `rationale/writing.md` once the
+subtree is in place, and "cogmer" means cogmer's `docs/writing.md`.
+
+| ID | rule | lives in | change to its text |
+|---|---|---|---|
+| W-01 | the words for the people involved | split: br-rationale and cogmer | br-rationale says a project fixes one word per role; cogmer's words (user, colleague, maintainer, person, peer, machine, never developer) are W-01a |
+| W-02 | put the answer first | br-rationale | none |
+| W-03 | plain, complete sentences | br-rationale | none |
+| W-04 | state the fact | br-rationale | the example says "every check" for "every behavior check" |
+| W-05 | leave out the process | br-rationale | none |
+| W-06 | describe the system | br-rationale | none |
+| W-07 | numbers with units | br-rationale | none |
+| W-08 | name a mechanism by what it does | br-rationale | "our word" is "the project's word"; the example drops "the view" |
+| W-09 | cite only what exists | br-rationale | none |
+| W-10 | § names a section of the specification | cogmer | none; `rationale.json` gives the § check this ID |
+| W-11 | give every reference a few words | br-rationale | none |
+| W-12 | bullets only for real lists | br-rationale | none |
+| W-13 | backticks only for code | br-rationale | none |
+| W-14 | bold only for fields and openers | br-rationale | `open.md` and `CLAUDE.md` are "the open list" and "the agent instructions", which `rationale.json` names |
+| W-15 | no header over three lines | br-rationale | none |
+| W-16 | no restating close | br-rationale | none |
+| W-17 | leave out kinds of detail | br-rationale | none |
+| W-18 | every claim is true | br-rationale | none |
+| W-19 | nothing durable cites working material | br-rationale | `docs/open.md` is "the open list" |
+| W-20 | no em-dash | br-rationale | none |
+| W-21 | none of the words in the table | br-rationale | none |
+| W-22 | a judgment word carries a marker | br-rationale | none |
+| W-23 | none of the other listed words | br-rationale | none |
+| W-24 | no status decoration | br-rationale | none |
+| W-25 | each fact in one document | br-rationale | the table it points to is the documents map in `rationale.json` |
+| W-26 | a file loaded every session holds what no check covers | br-rationale | "a test or a behavior check" is "a test" |
+| W-27 | a present defect only in the open list | br-rationale | "the specification" is "a specification" |
+| W-28 | the log holds only decisions | br-rationale | the guide is "this guide or the project's rules file" |
+| W-29 | a rule says what to do and why | br-rationale | "a maintainer" is "somebody" |
+| W-30 | a decision has its fields | br-rationale | none |
+| W-31 | a decision's title states it | br-rationale | none |
+| W-32 | a decision describes the present | br-rationale | none |
+| W-33 | no history words | br-rationale | none |
+| W-34 | support items name a source | br-rationale | a § section and a behavior are "anything else `rationale.json` lets a document cite" |
+| W-36 | Rejected names a likely alternative | br-rationale | "a maintainer" is "somebody" |
+| W-37 | a reversed decision becomes a tombstone | br-rationale | a moved tombstone names `<rules file>` for `docs/writing.md` |
+| W-38 | a partial change rewrites the earlier entry | br-rationale | none |
+| W-39 | a rewrite keeps every fact | br-rationale | none |
+| W-40 | one decision per entry | br-rationale | none |
+| W-41 | a decision never points to open work | br-rationale | its last sentence, on the specification, joins cogmer's W-83 |
+| W-42 | evidence is cited by its commit | br-rationale | "a behavior in `cmd/cogmer/behaviors.go`" is "recorded where the documents map says"; the map's row names `behaviors.go` |
+| W-50 | an open item names the problem | br-rationale | the example is a neutral command |
+| W-51 | a long open item holds other detail | br-rationale | none |
+| W-52 | delete a finished open item | br-rationale | none |
+| W-53 | the open list groups by milestone | br-rationale | none |
+| W-55 | a pattern applies beyond the project | br-rationale | none |
+| W-56 | a pattern names nothing here | br-rationale | "no section, no behavior" is "nothing else a document may cite" |
+| W-57 | a pattern states one rule | br-rationale | none |
+| W-58 | a value states a commitment | br-rationale | none |
+| W-59 | nothing cites a value or a pattern | br-rationale | `CLAUDE.md` is "the agent instructions" |
+| W-65 | an explanation cites nothing | br-rationale | "no section, no behavior" is "nothing else a document may cite" |
+| W-70 | a behavior's Title | cogmer | none |
+| W-71 | a behavior's Reliance | cogmer | none; `TestBehaviorRelianceStartsWithWhatBreaks` checks it |
+| W-72 | a behavior check's error | cogmer | none |
+| W-75 | `README.md` | cogmer | none |
+| W-76 | `plugin/README.md` | cogmer | none |
+| W-80 | one requirement per paragraph | cogmer | none |
+| W-81 | the specification carries no dates | cogmer | none; `rationale.json` gives the check this ID |
+| W-82 | every requirement has a benefit | cogmer | none |
+| W-83 | no status and no plan in the specification | cogmer | gains W-41's sentence on the specification |
+| W-84 | the specification cites no decision | cogmer | none; `rationale.json` gives the check this ID |
+| W-85 | a change to what the user experiences changes the specification | cogmer | none |
+| W-86 | the specification names no field | cogmer | none |
+| W-90 | the form of a commit message | br-rationale | none |
+| W-91 | a commit that records evidence | br-rationale | `docs/open.md` is "the open list" |
+| W-100 | the documents map is kept in one place | br-rationale | new: the map moves into `rationale.json`, and `CLAUDE.md` shows it as the table the check renders, unchanged |
+
+The sections without an ID move the same way. "The reader", "Where a thing is written",
+the decision template with its paragraph on "not built", and "Enforcement" are in
+br-rationale, in neutral words. cogmer's `docs/writing.md` keeps "Enforcement in
+cogmer", which says what `rationale.json` configures for the specification and the
+behavior registry.
+
+## Where everything else goes
+
+| in cogmer | goes to |
+|---|---|
+| `writing_test.go`, `citations_test.go`, `review_test.go`, `decisionlog_test.go`, `writingrules_test.go` | the package; they are deleted, and `rationale_test.go` calls the package |
+| `structure_test.go` | the package, except `TestBehaviorRelianceStartsWithWhatBreaks`, which stays |
+| `readDecisionLog`, used by `decisions_test.go` | `rationale_test.go`, through the package |
+| `TestCitationsNameThingsThatExist`, which `CLAUDE.md` names | `rationale_test.go`, calling `CheckCitations` |
+| `.claude/skills/{writing-review,decisions,decision-consistency}` | links to `rationale/skills/` |
+| `.claude/hooks/decisions-before-push.sh` | `rationale/hooks/decisions-before-push.sh`, which reads the log's directory from `rationale.json` |
+| the "How we work" items in `CLAUDE.md` that hold for any project | `rationale/agent.md`, imported with `@rationale/agent.md`; the cogmer items stay |
+| the "Where a thing gets written down" table | `documents_map` in `rationale.json`; `CLAUDE.md` keeps the table, and the check compares them |
+| `docs/values.md`, `docs/patterns.md`, `docs/decisions/areas.md`, `docs/decisions/README.md` | stay in cogmer |
+
+## Steps
+
+1. `git subtree add --prefix=rationale <br-rationale> main --squash`, then
+   `rationale/scripts/record-sync.sh`.
+2. Add the `require` and `replace` lines for `github.com/Blue-Rocket/br-rationale` to
+   `go.mod`.
+3. Put `migration-cogmer/rationale.json` at the root, `writing.md` at
+   `docs/writing.md`, and the two test files in `cmd/cogmer/`, and delete the five
+   test files above.
+4. Replace the three skill directories with links, and point `.claude/settings.json`'s
+   `PreToolUse` hook at `rationale/hooks/decisions-before-push.sh`.
+5. Replace the general "How we work" items in `CLAUDE.md` with `@rationale/agent.md`,
+   and keep the cogmer items: the gated commit through `scripts/test-and-record.sh`,
+   the words for people (W-01a), the number of participants, and "local-first".
+6. Point citations of a general rule "in `docs/writing.md`" at `rationale/writing.md`:
+   `CLAUDE.md` (W-42), `docs/CLAUDE.md`, and the working material in `docs/work/`.
+7. Run `go test ./cmd/cogmer -run 'TestRationale|TestCitations|TestBehaviorReliance|TestDecisionLog'`.
+
+Seven moved tombstones name `docs/writing.md`. Five of them name a target that now
+lives in `rationale/writing.md`: W-22, W-42, the heading "Enforcement", which two name,
+and the heading "Where a thing is written". The check resolves a moved tombstone's target in every rules file,
+so they pass unchanged; rewriting them to name `rationale/writing.md` is the
+maintainer's choice.

@@ -1,0 +1,11 @@
+{
+  "guide": "../../writing.md",
+  "documents": ["*.md", "docs/*.md", "docs/decisions/*.md"],
+  "citation_sources": ["*.md", "docs/*.md", "docs/decisions/*.md"],
+  "roles": {"open": "docs/open.md", "agent": ["CLAUDE.md"]},
+  "decisions": {"prefix": "H-", "dir": "docs/decisions"},
+  "external_decisions": [
+    {"cite_as": "public D-", "prefix": "D-", "root": "../publiclike", "dir": "docs/decisions"}
+  ],
+  "project_names": ["hostco"]
+}

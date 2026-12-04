@@ -1,0 +1,55 @@
+package main
+
+import (
+	"testing"
+
+	rationale "github.com/Blue-Rocket/br-rationale"
+)
+
+// The writing rules in rationale/writing.md and docs/writing.md are checked by the
+// br-rationale package, configured by rationale.json at the repository root.
+
+// rationaleOptions gives the package the behavior registry's IDs, which live in code.
+func rationaleOptions() []rationale.Option {
+	var ids []string
+	for _, b := range AllBehaviors() {
+		ids = append(ids, b.ID)
+	}
+	return []rationale.Option{rationale.RegistryIDs("behavior registry", ids)}
+}
+
+// TestRationale runs every check: words, structure, citations, decisions, the
+// rule indexes, explanations, the documents map and the subtree's sync.
+func TestRationale(t *testing.T) {
+	rationale.CheckTree(t, "../..", rationaleOptions()...)
+}
+
+// TestCitationsNameThingsThatExist runs the citation check alone, under the name
+// CLAUDE.md gives it.
+func TestCitationsNameThingsThatExist(t *testing.T) {
+	rationale.CheckCitations(t, "../..", rationaleOptions()...)
+}
+
+// TestRationaleReview and TestRationaleFindings are the writing-review skill's
+// tools, which skip unless WRITING_REVIEW or WRITING_FINDINGS is set.
+func TestRationaleReview(t *testing.T) {
+	rationale.ReviewDocuments(t, "../..", rationaleOptions()...)
+}
+
+func TestRationaleFindings(t *testing.T) {
+	rationale.VerifyFindings(t, "../..")
+}
+
+// readDecisionLog returns every decision as one Markdown document.
+func readDecisionLog(t *testing.T) string {
+	t.Helper()
+	c, err := rationale.New("../..", rationaleOptions()...)
+	if err != nil {
+		t.Fatal(err)
+	}
+	log, err := c.DecisionLog()
+	if err != nil {
+		t.Fatal(err)
+	}
+	return log
+}

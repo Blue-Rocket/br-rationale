@@ -1,0 +1,45 @@
+{
+  "guide": "../../writing.md",
+  "rules_files": ["docs/writing.md"],
+  "rule_check_files": ["checks/reliance_test.go.txt"],
+  "test_package": "./cmd/acme",
+  "documents": ["*.md", "docs/*.md", "docs/decisions/*.md", "docs/work/*.md"],
+  "citation_sources": ["*.md", "docs/*.md", "docs/decisions/*.md", "docs/work/*.md", "checks/**/*.txt"],
+  "roles": {
+    "open": "docs/open.md",
+    "work": "docs/work",
+    "explanations": "docs/explanations",
+    "patterns": "docs/patterns.md",
+    "values": "docs/values.md",
+    "agent": ["CLAUDE.md"]
+  },
+  "decisions": {"prefix": "D-", "dir": "docs/decisions", "areas": "docs/decisions/areas.md"},
+  "spec": {"path": "docs/spec.md", "rules": {"citation": "W-10", "dates": "W-81", "decisions": "W-84"}},
+  "registries": [
+    {
+      "name": "behavior registry",
+      "cite": "\\bB\\d{2}\\b",
+      "ids_file": "registry/behaviors.txt",
+      "ids_pattern": "ID: \"(B\\d{2})\"",
+      "document": "docs/registry.md",
+      "heading": "^B\\d{2}: "
+    }
+  ],
+  "words": {
+    "banned": [
+      {"pattern": "(?i)\\bdevelopers?\\b", "message": "say user, since a user may not write code", "rule": "W-01a"}
+    ]
+  },
+  "exempt": {
+    "never": {"docs/writing.md": "it quotes every word and mark it bans"},
+    "not_yet_rewritten": ["docs/old.md"],
+    "citations": ["checks/cases_test.go.txt"]
+  },
+  "project_names": ["acme"],
+  "documents_map_in": "CLAUDE.md",
+  "documents_map": [
+    {"document": "`docs/spec.md`", "answers": "the system as the user experiences it"},
+    {"document": "`docs/decisions/`", "answers": "smaller-grained detail, and why"},
+    {"document": "`docs/open.md`", "answers": "actions not yet taken"}
+  ]
+}

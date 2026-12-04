@@ -1,0 +1,2 @@
+	{ID: "B01", Title: "The host reads stdout"},
+	{ID: "B02", Title: "The host passes the session ID"},
