@@ -7,8 +7,8 @@ form of a decision record with its reasons and the alternatives it rejected, and
 tools that check the wording, the structure, the citations and the decisions. A
 project takes it in as a git subtree and configures it with one file.
 
-It is not yet published, and no project has taken it in yet. The license is to be
-decided by the maintainer; until then no license is granted.
+It is not yet published, and no project has taken it in yet. It is licensed under the
+Apache License 2.0, in `LICENSE`.
 
 ## What a project gets
 
