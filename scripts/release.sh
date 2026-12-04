@@ -4,6 +4,9 @@
 #
 # Usage: scripts/release.sh 0.1.0
 #
+# It builds only with the Go toolchain go.mod pins, which it names below, so that anyone
+# can rebuild a release from its commit and get the bytes checksums.txt authorizes.
+#
 # Run it on a clean tree. It leaves the five builds in dist/, as
 # rationale_<version>_<os>_<arch>, with .exe for Windows, and rewrites every file that
 # names the version: checksums.txt and VERSION. Commit those two files, then run
@@ -24,6 +27,16 @@ if [ -n "$(git status --porcelain)" ]; then
   echo "the tree has changes that are not committed; commit them or set them aside first" >&2
   exit 1
 fi
+
+# The Go toolchain every release is built with. It must be the toolchain go.mod names,
+# which a test checks. GOTOOLCHAIN is set here rather than taken from the caller, so
+# the go command runs that version, downloading it when it is not installed, whatever
+# the caller's environment says.
+toolchain=go1.27.4
+export GOTOOLCHAIN="$toolchain"
+[ "$(sed -n 's/^toolchain //p' go.mod)" = "$toolchain" ] || { echo "go.mod does not pin $toolchain; the two must name the same toolchain" >&2; exit 1; }
+goversion="$(go version | awk '{print $3}')"
+[ "$goversion" = "$toolchain" ] || { echo "go runs $goversion, not $toolchain, so the builds would not be the ones anyone can reproduce from this commit" >&2; exit 1; }
 
 sha256() {
   if command -v sha256sum > /dev/null 2>&1; then
@@ -48,7 +61,6 @@ for t in $targets; do
   printf '%-40s %6s\n' "$name" "$(du -h "dist/$name" | cut -f1)"
 done
 
-goversion="$(go env GOVERSION)"
 {
   echo "# SHA-256 of each release build of the rationale command: <sha256>  <build>"
   echo "#"

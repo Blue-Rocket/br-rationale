@@ -537,21 +537,33 @@ each check reads and reports.
 
 A release is two steps, in this order, from br-rationale's repository:
 
-1. Run `scripts/release.sh <version>` on a clean tree. It builds the command for the
-   five targets with `CGO_ENABLED=0` and `-trimpath` into `dist/`, which git ignores,
-   writes `checksums.txt` from the bytes it just built, and writes the version to
-   `VERSION`. Commit those two files, and push the commit to `main`.
+1. Run `scripts/release.sh <version>` on a clean tree. The script names the Go
+   toolchain it builds with, and refuses to run when the `toolchain` line in `go.mod`
+   pins another. It sets `GOTOOLCHAIN` to that toolchain, so the go command downloads
+   the toolchain when the machine does not have it, and it refuses to build when
+   `go version` names another toolchain. It builds the command for the five targets with
+   `CGO_ENABLED=0` and `-trimpath` into `dist/`, which git ignores, writes
+   `checksums.txt` from the bytes it just built, and writes the version to `VERSION`.
+   Commit those two files, and push the commit to `main`.
 2. Run `scripts/publish.sh` on that commit. It checks `dist/` against the commit's
-   `checksums.txt`, creates the GitHub release `v<version>` at the commit, uploads the
-   builds, and downloads them back to check them again.
+   `checksums.txt`, and reads the Go version embedded in each build with
+   `go version <file>`, refusing a build made with any toolchain but the one the commit's `go.mod`
+   pins. It creates the GitHub release `v<version>` at the commit, uploads the builds,
+   and downloads them back to check both again.
 
 Never edit `checksums.txt` by hand. It is the only thing that authorizes the launcher
 to run a downloaded build, and a hash typed rather than computed authorizes something
 nobody has seen. A test fails when `VERSION` and `checksums.txt` name different
-versions. Publishing builds that `release.sh` did not make for that commit is refused,
+versions, and another when `scripts/release.sh` and `go.mod` name different
+toolchains. Publishing builds that `release.sh` did not make for that commit is refused,
 because they do not match its hashes, and that is the correct failure. A release that
 was published is never replaced: a rebuild takes the next version.
 
-The builds leave out the machine's paths and the repository's state, so the same
-commit built with the Go version `checksums.txt` names gives the same bytes, and
-anyone can rebuild a release and compare.
+A release is built only with the pinned toolchain because the committed
+`checksums.txt` is what authorizes each build to run, so the builds have to be
+reproducible from the commit. Another Go version gives other bytes from the same
+source, and the pin fixes the version in the commit before anything is built, where a
+version recorded only after the build would hold whatever the releaser had installed.
+The builds also leave out the machine's paths and the repository's state, so anyone
+who runs `scripts/release.sh <version>` on the commit gets the bytes `checksums.txt`
+names.

@@ -685,8 +685,10 @@ Wrap the message at 72 columns. The body is usually 3 to 10 lines.
 <a id="w-91" href="#index-w-91">↑ index</a>
 
 W-91. A commit that records evidence for a decision to cite says, in its message or
-in a file it adds, when the run happened and on what machines and versions, what was
-done, enough to repeat it, what was seen, and what the run does not show. It records
+in a file it adds, when the run happened, what was done, enough to repeat it, what was
+seen, and what the run does not show. It names the machines the run used, the version
+of the compiler or interpreter, the version of each dependency the run involved, and
+the version of any other program the run drove. It records
 observations, never instructions: what to do about them goes in the open list.
 
 <a id="w-101" href="#index-w-101">↑ index</a>

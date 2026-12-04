@@ -46,10 +46,23 @@ check_builds() {
   [ "$(find "$d" -maxdepth 1 -type f -name 'rationale_*' | wc -l | tr -d ' ')" -eq 5 ] || { echo "  $d holds builds checksums.txt does not name" >&2; return 1; }
 }
 
+# A build made with any toolchain but the one the commit's go.mod pins could not be
+# reproduced from the commit, so publishing refuses it.
+toolchain="$(git show "$commit:go.mod" | sed -n 's/^toolchain //p')"
+[ -n "$toolchain" ] || { echo "go.mod at $commit pins no toolchain" >&2; exit 1; }
+check_toolchain() {
+  local f built
+  for f in "$1"/rationale_*; do
+    built="$(go version "$f" | awk '{print $NF}')"
+    [ "$built" = "$toolchain" ] || { echo "  $(basename "$f") was built with $built, and go.mod pins $toolchain; rerun scripts/release.sh $version" >&2; return 1; }
+  done
+}
+
 [ -d dist ] || { echo "no dist/; run scripts/release.sh $version first" >&2; exit 1; }
 echo "checking dist/ against checksums.txt at $(git rev-parse --short "$commit"):"
 check_builds dist
-echo "  all five match"
+check_toolchain dist
+echo "  all five match, built with $toolchain"
 
 git fetch -q origin main
 git merge-base --is-ancestor "$commit" origin/main || { echo "$commit is not on origin/main; push it first, so that the release's source can be fetched" >&2; exit 1; }
@@ -67,4 +80,5 @@ fetched="$(mktemp -d)"
 trap 'rm -rf "$fetched"' EXIT
 gh release download "$tag" --repo "$repo" --dir "$fetched"
 check_builds "$fetched"
+check_toolchain "$fetched"
 echo "published and verified ${tag} in ${repo}, at ${commit:0:12}"

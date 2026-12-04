@@ -797,6 +797,30 @@ func TestVersionAndChecksumsNameTheSameRelease(t *testing.T) {
 	}
 }
 
+// checksums.txt authorizes the release builds, so they must be reproducible from
+// the commit, which holds only when every release is built with the one toolchain
+// go.mod pins: scripts/release.sh names it and refuses any other.
+func TestReleaseBuildsWithTheToolchainGoModPins(t *testing.T) {
+	mod, err := os.ReadFile("go.mod")
+	if err != nil {
+		t.Fatal(err)
+	}
+	script, err := os.ReadFile("scripts/release.sh")
+	if err != nil {
+		t.Fatal(err)
+	}
+	pinned := regexp.MustCompile(`(?m)^toolchain (go\d+\.\d+\.\d+)$`).FindSubmatch(mod)
+	named := regexp.MustCompile(`(?m)^toolchain=(\S+)$`).FindSubmatch(script)
+	switch {
+	case pinned == nil:
+		t.Fatal("go.mod pins no exact toolchain, such as toolchain go1.27.4")
+	case named == nil:
+		t.Fatal("scripts/release.sh names no toolchain=<version>")
+	case string(pinned[1]) != string(named[1]):
+		t.Fatalf("go.mod pins %s, and scripts/release.sh builds with %s", pinned[1], named[1])
+	}
+}
+
 // A field the template does not define is bold that W-14 reports, unless the
 // project's configuration adds it.
 func TestAnExtraDecisionFieldIsBoldOnlyWhereConfigured(t *testing.T) {
