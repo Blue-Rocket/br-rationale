@@ -30,10 +30,10 @@
   hook in the project's Claude Code settings until the `decision-consistency` skill has
   run for that commit, in a subagent, and its findings go to the person.
 - **Review each push against the values.** No test checks that a change keeps the
-  project's values. In a project whose `rationale.json` names a values file, every push
-  that sends a commit is stopped by a hook in the project's Claude Code settings until
-  the `values-review` skill has run for the commit at its head, in a subagent, and its
-  findings go to the person.
+  project's values. In a project whose `rationale.json` names a values file that
+  exists, every push that sends a commit is stopped by a hook in the project's Claude
+  Code settings until the `values-review` skill has run for the commit at its head, in
+  a subagent, and its findings go to the person.
 - **Corrections are clean replacements.** Leave no superseded text, and do not narrate
   what the old text said.
 - **Give every citation a few words**, such as "D-054 (verification gates sync)"

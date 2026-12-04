@@ -243,31 +243,34 @@ check that the two agree, and an edit to either would have to be made twice.
 
 The `values-review` skill reads each change beside the project's values file, which
 says what the project holds itself to, such as what it owes the people who use it.
-The agent instructions import the values file, so every session reads it, but reading
-the file does not show whether a change keeps the values, and no test can show it. The
+The agent instructions import the values file, so every session reads it. Reading the
+file does not show whether a change keeps the values, and no test can show whether it
+does. The
 skill reads the code as well as the documents, because a value is most often broken in
 code: a new log line, a new destination for data, a slower or noisier path, a removed
 check, or a default that suits the maintainer more than the user.
 
-It runs in a subagent and edits nothing. For each value, it reports where the change
-keeps it, where the change may break it, and what the change gives up and for whose
-benefit, each at a `file:line` with the text quoted. A finding names a value by
-quoting its words, since a value has no ID. `rationale verify-findings` drops any
-finding whose quote is not in its file, as it does for `writing-review`.
+It runs in a subagent and edits nothing. For each value, the skill reports where the
+change keeps the value, where the change may break the value, and what the change
+gives up and for whose benefit, each at a `file:line` with the text quoted. A finding
+names a value by quoting its words, since a value has no ID.
+`rationale verify-findings` drops any finding whose quote is not in its file, as it
+does for `writing-review`.
 
-The push hook asks for it before every push that sends a commit, in a project whose
-`rationale.json` names a file in `roles.values` that exists. It asks for every push,
-not only one that changes code or decisions, because a value can be broken by any
-file, such as a README that promises users something, and telling which files bear on
-a value is the judgment the review exists to make. A review of a push that bears on no
-value is short, and says so. The skill records that it ran for the commit at the head
-of the push, in `values-review/<commit>` in the git directory, as
-`decision-consistency` does in `decision-consistency/<commit>`, and the hook lets
-that commit's push through.
+The push hook asks for `values-review` before every push that sends a commit, in a
+project whose `rationale.json` names a file in `roles.values` that exists. It asks for
+every push, not only one that changes code or decisions, because a value can be broken
+by any file, such as a README that promises users something, and telling which files
+bear on a value is the judgment the review exists to make. A review of a push that
+bears on no value is short, and says so. The skill records that it ran for the commit
+at the head of the push, in `values-review/<commit>` in the git directory, as
+`decision-consistency` does in `decision-consistency/<commit>`, and the hook lets that
+commit's push through.
 
-When a project starts using it, run it once with the argument "existing decisions".
-It then reads every decision whose status is "active" or "not built" against the
-values instead of a change, in batches of about 40, and records nothing for the hook.
+When a project starts using `values-review`, run the skill once with the argument
+"existing decisions". It then reads every decision whose status is "active" or "not
+built" against the values instead of a change, in batches of about 40, and records
+nothing for the hook.
 
 ## Sharing another project's patterns or values
 

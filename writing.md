@@ -1,7 +1,9 @@
 # Writing
 
-How every document in a project that takes in br-rationale is written. Each kind of
-item has a template below. The rules before the templates apply to all of them.
+How every document in a project that takes in br-rationale is written. The rules
+before the section "Templates" apply to every document. That section gives each kind
+of item its own rules, with a template inside the rule on its form where the kind has
+one.
 
 Every rule has an ID, and a failing check ends its message with the ID of the rule
 it enforces, so a failure leads to the rule. Each rule is either checked, meaning a
@@ -366,7 +368,7 @@ persuaded us. The first sentence must make sense on its own.>
 **Revisit when** <a condition somebody could observe>.
 ```
 
-It has a **Date:** line whose status is "active" or "not built" and which ends with
+An entry has a **Date:** line whose status is "active" or "not built" and which ends with
 **Areas:**, a comma-separated list of one or more areas from the areas file,
 `docs/decisions/areas.md`, then **Decision.**, an optional **Rejected.**, an optional
 **Limits.** and an optional **Revisit when**, in that order, with any field the
@@ -501,8 +503,8 @@ now, observed or read from the code, with the date. Who it affects and how.>
 If something is unknown, say what would answer it.>
 ```
 
-The opening sentence reads as "`status` on first use fails instead of answering",
-not "Make cli.sh exit 0".
+An opening sentence such as "`status` on first use fails instead of answering" names
+a problem, and one such as "Make cli.sh exit 0" names a fix.
 
 <a id="w-51" href="#index-w-51">↑ index</a>
 
@@ -670,7 +672,7 @@ checked, if it was.>
 Co-Authored-By: …
 ```
 
-Wrap it at 72 columns. The body is usually 3 to 10 lines.
+Wrap the message at 72 columns. The body is usually 3 to 10 lines.
 
 <a id="w-91" href="#index-w-91">↑ index</a>
 
