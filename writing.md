@@ -18,6 +18,14 @@ rule here takes the next number from W-101. A project's new rule takes a number 
 W-500, or, where it narrows one rule here for that project, the ID of that rule with a
 letter, such as W-01a.
 
+Each entry in an index links to its rule, and each rule links back to its entry, so
+that a reader can move between the two on GitHub. The entry for W-02 is
+`| <a id="index-w-02"></a>[W-02](#w-02) | <rule> | <enforcement> |`. The rule's
+paragraph starts with `W-02.`, and above it stands the line
+`<a id="w-02" href="#index-w-02">↑ index</a>`, then a blank line. The rule's anchor is
+the ID in lower case, and the entry's is the same with `index-` before it. Without the
+blank line, Markdown reads the paragraph as part of the HTML and shows it unformatted.
+
 The rules on a specification, W-10 and W-80 to W-86, apply only to a project whose
 `rationale.json` names one under `spec`, and their checks run only then.
 
@@ -28,71 +36,73 @@ read the paths it names.
 
 | ID | rule | enforcement |
 |---|---|---|
-| W-01 | the words for the people involved | judgment |
-| W-02 | put the answer first, in each item, paragraph and list item | judgment |
-| W-03 | plain, complete sentences, one idea each | judgment |
-| W-04 | state the fact, not a saying about it | judgment |
-| W-05 | leave out the process | judgment |
-| W-06 | describe the system, not the change | judgment |
-| W-07 | numbers with units, dates for observations | judgment |
-| W-08 | name a mechanism by what it does | judgment |
-| W-09 | cite only what exists | checked |
-| W-10 | § names a section of the specification | checked |
-| W-11 | give every reference a few words | judgment |
-| W-12 | bullets only for real lists | judgment |
-| W-13 | backticks only for code | judgment |
-| W-14 | bold only for template fields, and openers in the open list and the agent instructions | checked |
-| W-15 | no header over a section of three lines or fewer | checked |
-| W-16 | do not restate in a closing sentence | judgment |
-| W-17 | keep an item short by leaving out kinds of detail | judgment |
-| W-18 | every claim is true of what it names | judgment |
-| W-19 | nothing durable cites working material | checked |
-| W-20 | no em-dash | checked |
-| W-21 | none of the words in the table | checked |
-| W-22 | a permitted judgment word carries a marker | checked |
-| W-23 | none of the other listed words | checked |
-| W-24 | no status decoration | checked |
-| W-25 | each fact is written in one document | judgment |
-| W-26 | a file loaded every session holds what no check covers | judgment |
-| W-27 | a present defect is written only in the open list | judgment |
-| W-28 | the decision log holds only decisions about the system | judgment |
-| W-29 | a rule says what to do and why | judgment |
-| W-30 | a decision has its fields, in order | checked |
-| W-31 | a decision's title states the decision | judgment |
-| W-32 | a decision describes only the present | judgment |
-| W-33 | a decision uses none of the history words | checked |
-| W-36 | **Rejected.** names only an alternative likely to be proposed again | judgment |
-| W-37 | a reversed decision becomes a tombstone | checked |
-| W-38 | a partial change rewrites the earlier entry | judgment |
-| W-39 | a rewrite keeps every fact | judgment |
-| W-40 | an entry records one decision | judgment |
-| W-41 | a decision never points to open work | checked |
-| W-42 | evidence is cited by the commit that recorded it | judgment |
-| W-50 | an open item names the problem | judgment |
-| W-51 | a long open item holds detail of another kind | judgment |
-| W-52 | delete a finished open item, and say in the deleting commit what it found | judgment |
-| W-53 | the open list groups items by milestone, and a finished one leaves no record | judgment |
-| W-55 | a pattern applies beyond this project, and this project follows it | judgment |
-| W-56 | a pattern names nothing in this repository | checked |
-| W-57 | a pattern states one rule, then its reason | judgment |
-| W-58 | a value states a commitment, not a technique | judgment |
-| W-59 | nothing cites a value or a pattern | checked |
-| W-65 | an explanation cites nothing | checked |
-| W-80 | one requirement per paragraph of the specification | judgment |
-| W-81 | the specification carries no dates | checked |
-| W-82 | every requirement is grounded in a benefit | judgment |
-| W-83 | the specification carries no status and no plan | judgment |
-| W-84 | the specification cites no decision | checked |
-| W-85 | a change to what the user experiences changes the specification with it | judgment |
-| W-86 | the specification names no field | judgment |
-| W-90 | the form of a commit message | judgment |
-| W-91 | a commit that records evidence says how it was run | judgment |
+| <a id="index-w-01"></a>[W-01](#w-01) | the words for the people involved | judgment |
+| <a id="index-w-02"></a>[W-02](#w-02) | put the answer first, in each item, paragraph and list item | judgment |
+| <a id="index-w-03"></a>[W-03](#w-03) | plain, complete sentences, one idea each | judgment |
+| <a id="index-w-04"></a>[W-04](#w-04) | state the fact, not a saying about it | judgment |
+| <a id="index-w-05"></a>[W-05](#w-05) | leave out the process | judgment |
+| <a id="index-w-06"></a>[W-06](#w-06) | describe the system, not the change | judgment |
+| <a id="index-w-07"></a>[W-07](#w-07) | numbers with units, dates for observations | judgment |
+| <a id="index-w-08"></a>[W-08](#w-08) | name a mechanism by what it does | judgment |
+| <a id="index-w-09"></a>[W-09](#w-09) | cite only what exists | checked |
+| <a id="index-w-10"></a>[W-10](#w-10) | § names a section of the specification | checked |
+| <a id="index-w-11"></a>[W-11](#w-11) | give every reference a few words | judgment |
+| <a id="index-w-12"></a>[W-12](#w-12) | bullets only for real lists | judgment |
+| <a id="index-w-13"></a>[W-13](#w-13) | backticks only for code | judgment |
+| <a id="index-w-14"></a>[W-14](#w-14) | bold only for template fields, and openers in the open list and the agent instructions | checked |
+| <a id="index-w-15"></a>[W-15](#w-15) | no header over a section of three lines or fewer | checked |
+| <a id="index-w-16"></a>[W-16](#w-16) | do not restate in a closing sentence | judgment |
+| <a id="index-w-17"></a>[W-17](#w-17) | keep an item short by leaving out kinds of detail | judgment |
+| <a id="index-w-18"></a>[W-18](#w-18) | every claim is true of what it names | judgment |
+| <a id="index-w-19"></a>[W-19](#w-19) | nothing durable cites working material | checked |
+| <a id="index-w-20"></a>[W-20](#w-20) | no em-dash | checked |
+| <a id="index-w-21"></a>[W-21](#w-21) | none of the words in the table | checked |
+| <a id="index-w-22"></a>[W-22](#w-22) | a permitted judgment word carries a marker | checked |
+| <a id="index-w-23"></a>[W-23](#w-23) | none of the other listed words | checked |
+| <a id="index-w-24"></a>[W-24](#w-24) | no status decoration | checked |
+| <a id="index-w-25"></a>[W-25](#w-25) | each fact is written in one document | judgment |
+| <a id="index-w-26"></a>[W-26](#w-26) | a file loaded every session holds what no check covers | judgment |
+| <a id="index-w-27"></a>[W-27](#w-27) | a present defect is written only in the open list | judgment |
+| <a id="index-w-28"></a>[W-28](#w-28) | the decision log holds only decisions about the system | judgment |
+| <a id="index-w-29"></a>[W-29](#w-29) | a rule says what to do and why | judgment |
+| <a id="index-w-30"></a>[W-30](#w-30) | a decision has its fields, in order | checked |
+| <a id="index-w-31"></a>[W-31](#w-31) | a decision's title states the decision | judgment |
+| <a id="index-w-32"></a>[W-32](#w-32) | a decision describes only the present | judgment |
+| <a id="index-w-33"></a>[W-33](#w-33) | a decision uses none of the history words | checked |
+| <a id="index-w-36"></a>[W-36](#w-36) | **Rejected.** names only an alternative likely to be proposed again | judgment |
+| <a id="index-w-37"></a>[W-37](#w-37) | a reversed decision becomes a tombstone | checked |
+| <a id="index-w-38"></a>[W-38](#w-38) | a partial change rewrites the earlier entry | judgment |
+| <a id="index-w-39"></a>[W-39](#w-39) | a rewrite keeps every fact | judgment |
+| <a id="index-w-40"></a>[W-40](#w-40) | an entry records one decision | judgment |
+| <a id="index-w-41"></a>[W-41](#w-41) | a decision never points to open work | checked |
+| <a id="index-w-42"></a>[W-42](#w-42) | evidence is cited by the commit that recorded it | judgment |
+| <a id="index-w-50"></a>[W-50](#w-50) | an open item names the problem | judgment |
+| <a id="index-w-51"></a>[W-51](#w-51) | a long open item holds detail of another kind | judgment |
+| <a id="index-w-52"></a>[W-52](#w-52) | delete a finished open item, and say in the deleting commit what it found | judgment |
+| <a id="index-w-53"></a>[W-53](#w-53) | the open list groups items by milestone, and a finished one leaves no record | judgment |
+| <a id="index-w-55"></a>[W-55](#w-55) | a pattern applies beyond this project, and this project follows it | judgment |
+| <a id="index-w-56"></a>[W-56](#w-56) | a pattern names nothing in this repository | checked |
+| <a id="index-w-57"></a>[W-57](#w-57) | a pattern states one rule, then its reason | judgment |
+| <a id="index-w-58"></a>[W-58](#w-58) | a value states a commitment, not a technique | judgment |
+| <a id="index-w-59"></a>[W-59](#w-59) | nothing cites a value or a pattern | checked |
+| <a id="index-w-65"></a>[W-65](#w-65) | an explanation cites nothing | checked |
+| <a id="index-w-80"></a>[W-80](#w-80) | one requirement per paragraph of the specification | judgment |
+| <a id="index-w-81"></a>[W-81](#w-81) | the specification carries no dates | checked |
+| <a id="index-w-82"></a>[W-82](#w-82) | every requirement is grounded in a benefit | judgment |
+| <a id="index-w-83"></a>[W-83](#w-83) | the specification carries no status and no plan | judgment |
+| <a id="index-w-84"></a>[W-84](#w-84) | the specification cites no decision | checked |
+| <a id="index-w-85"></a>[W-85](#w-85) | a change to what the user experiences changes the specification with it | judgment |
+| <a id="index-w-86"></a>[W-86](#w-86) | the specification names no field | judgment |
+| <a id="index-w-90"></a>[W-90](#w-90) | the form of a commit message | judgment |
+| <a id="index-w-91"></a>[W-91](#w-91) | a commit that records evidence says how it was run | judgment |
 
 ## The reader
 
 The reader was not here when the work was done. They may be reading months later,
 with no memory of the session, looking for one answer. They may not write code, and
 they may be a person or a model working for one.
+
+<a id="w-01" href="#index-w-01">↑ index</a>
 
 W-01. Name the people involved with the words the project's rules file fixes, one
 word for each role, and use no word for two roles. A word that names two roles makes
@@ -101,11 +111,15 @@ W-01a.
 
 ## Rules
 
+<a id="w-02" href="#index-w-02">↑ index</a>
+
 W-02. Put the answer first. The first sentence of any item, and of each paragraph
 and list item within it, says what is true, what was decided or what is wrong.
 Background, evidence and history come after it, and only if the reader needs them to
 trust or apply the answer. Never make the reader infer the point of a paragraph from
 its supporting details: state the point, then say why it is true.
+
+<a id="w-03" href="#index-w-03">↑ index</a>
 
 W-03. Write plain, complete sentences in paragraphs. Use one idea per sentence and
 the active voice. When a sentence needs a second reading, split it. Use a pronoun only
@@ -114,39 +128,61 @@ noun. This holds inside a sentence as much as between sentences: where a sentenc
 holds a subject, an object or a noun in an earlier phrase, and the pronoun could mean
 any of them, write the noun.
 
+<a id="w-04" href="#index-w-04">↑ index</a>
+
 W-04. State the fact rather than a saying about it. "A check that cannot fail reads
 as protection" makes the reader work out the rule. "Every check has a test that
 makes it fail" states the rule.
+
+<a id="w-05" href="#index-w-05">↑ index</a>
 
 W-05. Leave out the process. Do not describe how you got to the answer ("Asked
 whether…", "Reading it closely turned up…", "The honest result is…"). If the route
 matters, because something was tried and failed, record what was tried and what
 happened.
 
+<a id="w-06" href="#index-w-06">↑ index</a>
+
 W-06. Describe what the system is, not what you changed. "The parser reads the
 config at startup", not "Updated the parser to read the config at startup". Change
 history belongs in commit messages.
 
+<a id="w-07" href="#index-w-07">↑ index</a>
+
 W-07. Give numbers with units, and dates for observations. "16s on 09-22", not "a
 few seconds". Say whether something was observed or only read from the code.
+
+<a id="w-08" href="#index-w-08">↑ index</a>
 
 W-08. Name a mechanism by what it does, not by the project's word for it. If a term
 of the project's own has to appear ("watermark", "fence"), say what it is the first
 time it appears in that item.
 
+<a id="w-09" href="#index-w-09">↑ index</a>
+
 W-09. Cite only what you have checked exists.
+
+<a id="w-10" href="#index-w-10">↑ index</a>
 
 W-10. The mark § always names a section of the specification. Refer to a section of
 the same document in words: "section 4", not "§4".
 
+<a id="w-11" href="#index-w-11">↑ index</a>
+
 W-11. Give every reference a few words. "D-054 (verification gates sync)", not
 "D-054".
+
+<a id="w-12" href="#index-w-12">↑ index</a>
 
 W-12. Use bullets only for real lists: options, steps in order, items to compare.
 Do not break an explanation into bullets.
 
+<a id="w-13" href="#index-w-13">↑ index</a>
+
 W-13. Use backticks only for things that appear in code or at a terminal:
 identifiers, file names, commands, environment variables. Not for emphasis.
+
+<a id="w-14" href="#index-w-14">↑ index</a>
 
 W-14. Use bold only for an item's opening sentence in the open list, for the opening
 sentence of a paragraph or a list item in the agent instructions, and for the field
@@ -157,11 +193,17 @@ explanation, write a sentence. The agent instructions, such as `CLAUDE.md`, are 
 by the model at the start of every session, and a bold opening sentence lets the
 model and a person who skims pick out each rule from its reasons.
 
+<a id="w-15" href="#index-w-15">↑ index</a>
+
 W-15. Use headers only on sections long enough to need one. A three-line section
 does not.
 
+<a id="w-16" href="#index-w-16">↑ index</a>
+
 W-16. Stop when the item has said what it needs to. Do not restate it in a closing
 sentence.
+
+<a id="w-17" href="#index-w-17">↑ index</a>
 
 W-17. Keep an item short by leaving out kinds of detail, never by compressing what
 belongs in it. Each template says what an item holds, and process, history and
@@ -169,11 +211,15 @@ restated decisions are not among them. An item that holds only what belongs is n
 too long, whatever its length. An allusion or an aphorism in place of an
 explanation makes an item shorter and fails the reader.
 
+<a id="w-18" href="#index-w-18">↑ index</a>
+
 W-18. Every claim is true of what it names. A count, a line number, a quotation, and
 what a citation says its source holds must each match the source. When the source
 can change, as a line number or a count can, say which version the claim describes:
 a commit, or a date. A citation that resolves to a real entry but attributes to it
 something it does not say breaks this rule, although W-09's test passes.
+
+<a id="w-19" href="#index-w-19">↑ index</a>
 
 W-19. Working material lives in `docs/work/`. It serves one open item, such as a
 checkpoint of a rewrite in progress, and is deleted with that item. It may use the
@@ -184,6 +230,8 @@ open item before it is deleted.
 
 ## Words and marks to avoid
 
+<a id="w-20" href="#index-w-20">↑ index</a>
+
 W-20. Do not use an em-dash. The one allowed is the one in a decision's heading,
 `# D-NNN — <title>`. The em-dash is banned for what it usually does: it lets a
 finished sentence carry a second idea, often as a twist or a reveal ("handshakes —
@@ -191,6 +239,8 @@ seconds of work"), or holds a sentence open around an aside. Replacing it with a
 comma or a semicolon keeps that structure and defeats the rule. Split the sentence
 instead: use two sentences, or a colon only when what follows explains or lists what
 came before.
+
+<a id="w-21" href="#index-w-21">↑ index</a>
 
 W-21. Do not use the words in this table.
 
@@ -201,6 +251,8 @@ W-21. Do not use the words in this table.
 | "the point", "is the point" | say what the thing is for |
 | "not merely" | "also", or two sentences |
 | a British spelling, such as "behaviour", "judgement" or "recognise" | the American spelling |
+
+<a id="w-22" href="#index-w-22">↑ index</a>
 
 W-22. Use "precisely" and "exactly" only where the word carries meaning, and
 "deliberately" only where it contrasts with an accident; otherwise drop it. A use
@@ -217,8 +269,12 @@ of exceptions by file and line in the test would move with every edit above them
 and would keep the reason away from the word it excuses. Nothing checks that a
 marker's reason is true.
 
+<a id="w-23" href="#index-w-23">↑ index</a>
+
 W-23. Also avoid: leverage, utilize, robust, seamless, comprehensive, ensure,
 nuanced, testament, tapestry, delve, crucial. Say what actually happens.
+
+<a id="w-24" href="#index-w-24">↑ index</a>
 
 W-24. No status decoration: no check marks, emoji, "Note:" or "Important:".
 
@@ -232,23 +288,33 @@ It is written once, in the file that `roles.documents_map` in `rationale.json` n
 which is usually the agent instructions, so that an agent reads the map before writing
 anything.
 
+<a id="w-25" href="#index-w-25">↑ index</a>
+
 W-25. Write each fact in the one document whose question it answers, and nowhere
 else.
+
+<a id="w-26" href="#index-w-26">↑ index</a>
 
 W-26. A file loaded into every session, such as `CLAUDE.md`, holds only what no check
 covers: a prohibition, a judgment, a residual risk. Where a test covers a fact, the
 file points at the test and states the rule that depends on it, because the
 unchecked copy is the one that goes wrong without anybody seeing.
 
+<a id="w-27" href="#index-w-27">↑ index</a>
+
 W-27. A defect in the present code is written only in the open list. A sentence
 about what the code gets wrong is false once the defect is fixed, and in a decision
 or a specification it makes the text around it false with it.
+
+<a id="w-28" href="#index-w-28">↑ index</a>
 
 W-28. The decision log holds only decisions about the system: what it does, and the
 detail beneath any specification. How a document is written, where a thing is
 written, and how the documents are checked are rules in this guide or the project's
 rules file, where a rule and its reason can be corrected together. The log is a
 directory, one file for each decision, which every check of decisions reads.
+
+<a id="w-29" href="#index-w-29">↑ index</a>
 
 W-29. A rule in this guide states what to do. It gives a reason only where the rule
 would surprise a reader, and the reason says what the rule protects, in general
@@ -295,6 +361,8 @@ hurt a reader who did not know it. A project's rules file can define fields of i
 own, which `decisions.extra_fields` in `rationale.json` names with the template field
 each follows.
 
+<a id="w-30" href="#index-w-30">↑ index</a>
+
 W-30. An entry follows this template: a **Date:** line whose status is "active" or
 "not built" and which ends with **Areas:**, a comma-separated list of one or more areas
 from the areas file, `docs/decisions/areas.md`, then **Decision.**, an optional
@@ -302,8 +370,12 @@ from the areas file, `docs/decisions/areas.md`, then **Decision.**, an optional
 order, with any field the project's rules file adds in its place. Omit an optional
 field when it has nothing to hold.
 
+<a id="w-31" href="#index-w-31">↑ index</a>
+
 W-31. The title is the decision, not the topic: "`stop` finds a daemon by the
 addresses it holds", not "Stopping the daemon".
+
+<a id="w-32" href="#index-w-32">↑ index</a>
 
 W-32. An entry describes the decision as it stands now, so that a reader can
 understand what the project does with as little to hold in mind as possible. It says
@@ -312,14 +384,20 @@ replaced, not who asked or what happened on the way. A decision states only what
 decides. Something decided elsewhere appears only when the reader needs it to apply
 this one, and then as a citation with a few words, not restated.
 
+<a id="w-33" href="#index-w-33">↑ index</a>
+
 W-33. Words that describe the system as it stood when the decision was made
 ("stays", "is kept", "continues to", "already", "no longer", "used to",
 "previously", "replaced") are history whatever their tense, and an entry uses none
 of them.
 
+<a id="w-36" href="#index-w-36">↑ index</a>
+
 W-36. **Rejected.** names an alternative only where somebody would otherwise be
 likely to propose it again, which is the test W-29 sets for a rule. An alternative
 that nobody would propose again is left out, and an entry with none omits the field.
+
+<a id="w-37" href="#index-w-37">↑ index</a>
 
 W-37. When a decision reverses an earlier one, the earlier entry is replaced by a
 tombstone. A tombstone keeps the number and the title, so that references to it
@@ -353,6 +431,8 @@ an order to do things in, becomes a tombstone of a third kind. A plan is ephemer
 **Status:** removed YYYY-MM-DD: a plan for the work, not a decision about the system (W-53).
 ```
 
+<a id="w-38" href="#index-w-38">↑ index</a>
+
 W-38. When a later decision changes only part of an earlier one, rewrite the earlier
 entry so that it states only what still holds, and name the removed part in the
 later decision's **Rejected.** in the same way. A later decision that makes an
@@ -362,9 +442,13 @@ one. The later entry states only how it departs from the earlier one, and neithe
 restates the earlier one nor says where else it holds. An earlier entry then never has
 to name every exception made after it.
 
+<a id="w-39" href="#index-w-39">↑ index</a>
+
 W-39. When rewriting an entry, keep every fact, reference and number from the
 original, either in the entry or in the commit it now cites. Remove one
 only by saying in the commit message what was removed and why.
+
+<a id="w-40" href="#index-w-40">↑ index</a>
 
 W-40. An entry records one decision. A second decision, one that has alternatives
 of its own and could be reversed without reversing the first, gets its own entry.
@@ -378,6 +462,8 @@ already holds folds into that entry rather than taking a number. An entry that a
 decision has changed in part is rewritten to what still holds (W-38) before it is
 split, so that nothing reversed is copied into a new entry.
 
+<a id="w-41" href="#index-w-41">↑ index</a>
+
 W-41. A decision never points to open work: not to the open list, not to working
 material in `docs/work/`, and not to a task in a tracker. Open work is deleted or
 closed when it is resolved, so a pointer to it is written knowing it will go stale.
@@ -385,6 +471,8 @@ closed when it is resolved, so a pointer to it is written knowing it will go sta
 after a later decision settles the question. The open item points the other way,
 citing the decision it concerns: "D-123 (finding a daemon by the addresses it holds)
 leaves undecided whether…".
+
+<a id="w-42" href="#index-w-42">↑ index</a>
 
 W-42. Evidence of a past run is cited by the commit that recorded it, as
 `<commit>:<path>` for a file or `<commit>` for a message, and no document retells it.
@@ -405,8 +493,12 @@ now, observed or read from the code, with the date. Who it affects and how.>
 If something is unknown, say what would answer it.>
 ```
 
+<a id="w-50" href="#index-w-50">↑ index</a>
+
 W-50. The opening sentence names the problem, not the fix: "`status` on first use
 fails instead of answering", not "Make cli.sh exit 0".
+
+<a id="w-51" href="#index-w-51">↑ index</a>
 
 W-51. An item past about 25 lines usually holds detail of another kind: the record
 of a run belongs in a commit message (W-42), and the reasoning for a choice in a
@@ -415,10 +507,14 @@ from a run, a document, the code or reasoning. A finding that says why the item 
 open, why a path is blocked or what an option costs stays in the item, with its
 source.
 
+<a id="w-52" href="#index-w-52">↑ index</a>
+
 W-52. Delete an item when it is done; never mark it done. The commit that deletes an
 item says what the item's findings were and what ended the item, and cites the
 commits that recorded the runs those findings rest on. A decision the item produced
 cites the deleting commit.
+
+<a id="w-53" href="#index-w-53">↑ index</a>
 
 W-53. The open list groups its items by milestone: a set of related functionality,
 named in a sentence that opens the milestone's section. The section is deleted with
@@ -434,6 +530,8 @@ teaches, the less of it still holds.
 terms.>
 ```
 
+<a id="w-55" href="#index-w-55">↑ index</a>
+
 W-55. The patterns are a selection: general techniques, each of which could apply to
 hundreds of other projects, chosen because they suit this project and followed by it.
 A pattern is stated in neutral, general terms. A pattern is a technique: a way of
@@ -442,10 +540,14 @@ whom the project serves is a value, in `docs/values.md`. A choice that makes sen
 only here is a decision. A pattern this project does not follow belongs in no list
 of its.
 
+<a id="w-56" href="#index-w-56">↑ index</a>
+
 W-56. A pattern names nothing in this repository: no decision, nothing else a
 document may cite, such as a section of a specification, and not the project's name.
 A pattern stated in this project's terms goes stale when those terms change, and
 cannot be read in another project.
+
+<a id="w-57" href="#index-w-57">↑ index</a>
 
 W-57. A pattern states one rule, as an instruction, and then the reason it holds,
 never an example from this project. A pattern has no ID.
@@ -456,9 +558,13 @@ never an example from this project. A pattern has no ID.
 <The commitment, as a statement of what this project holds itself to.>
 ```
 
+<a id="w-58" href="#index-w-58">↑ index</a>
+
 W-58. A value states a commitment about whom this project serves and what it owes
 them. It is not a technique, so no mechanism follows from it alone, and it may name
 this project. A value has no ID.
+
+<a id="w-59" href="#index-w-59">↑ index</a>
 
 W-59. Nothing cites a value or a pattern. No decision, specification section, open
 item or line of code refers to one: the agent instructions import both files, so
@@ -469,6 +575,8 @@ every session reads them whole.
 An explanation walks a reader through how something works, in whatever form
 teaches it best. W-65 is the only rule in this guide that applies to it.
 
+<a id="w-65" href="#index-w-65">↑ index</a>
+
 W-65. An explanation cites nothing: no decision, and nothing else a document may
 cite. It says what the cited entry would have held instead. A citation has to be kept
 in step with the entry it names, and an explanation is written once and read long
@@ -476,18 +584,26 @@ after.
 
 ### A requirement in the specification
 
+<a id="w-80" href="#index-w-80">↑ index</a>
+
 W-80. State one requirement per paragraph, in the present tense: "The server stops
 only a process it has identified as one of its own." Give at most one sentence of
 reason. No evidence and no history. Evidence has a method, a date and a version, and a
 requirement has none, so evidence written as a requirement reads as timeless and goes
 stale without anything in the sentence saying so.
 
+<a id="w-81" href="#index-w-81">↑ index</a>
+
 W-81. The specification carries no dates.
+
+<a id="w-82" href="#index-w-82">↑ index</a>
 
 W-82. Every requirement is grounded in a benefit to the user or to the product
 owner, and its sentence of reason says what the benefit is and whose it is. A
 requirement that benefits neither does not belong in the specification. A project's
 rules file can narrow which benefit justifies a kind of requirement, as W-82a.
+
+<a id="w-83" href="#index-w-83">↑ index</a>
 
 W-83. The specification carries no status and no plan. Nothing in it says what is
 built, finished, partial, deferred or next, nothing orders the work, and nothing points
@@ -495,6 +611,8 @@ to open work, as W-41 says of a decision: actions not yet taken are in the open 
 and what has been built is the code. A requirement is stated the same way whether or
 not it is met yet. Status in the specification goes stale with every commit, and a
 reader cannot tell a requirement from a report.
+
+<a id="w-84" href="#index-w-84">↑ index</a>
 
 W-84. The specification is upstream of the decisions, and cites none of them. It is
 more concerned with describing the system as the user experiences it, constraining
@@ -509,8 +627,12 @@ would point at a tombstone once the decision was withdrawn. Restating decisions 
 the specification instead fills it with detail no user experiences, and the two
 copies drift apart.
 
+<a id="w-85" href="#index-w-85">↑ index</a>
+
 W-85. A change to what the user experiences changes the specification in the same
 commit as the decision or the code that makes it.
+
+<a id="w-86" href="#index-w-86">↑ index</a>
 
 W-86. The specification names no field. It describes what a thing carries, such as
 an order's identifier or the account that placed it, and the code names the fields.
@@ -526,8 +648,12 @@ checked, if it was.>
 Co-Authored-By: …
 ```
 
+<a id="w-90" href="#index-w-90">↑ index</a>
+
 W-90. Write for somebody reading `git log` who wants to know whether this commit
 matters to them. Wrap at 72 columns. The body is usually 3 to 10 lines.
+
+<a id="w-91" href="#index-w-91">↑ index</a>
 
 W-91. A commit that records evidence for a decision to cite says, in its message or
 in a file it adds, when the run happened and on what machines and versions, what was
@@ -618,11 +744,13 @@ setting names, which the project's rules file indexes as checked.
 
 The rules check, `CheckRuleIndex`, checks that the rule indexes and the checks agree.
 Every rule in an index has a paragraph starting with its ID in the same file, and no
-ID is indexed twice across the files. Every rule marked checked is reported by some
-check: this package's, one `rationale.json` gives an ID, or one in the files
-`rule_check_files` names, which cite the ID inside a double-quoted string, as Go and
-most other languages write one. Every ID a check reports is in an index and marked
-checked.
+ID is indexed twice across the files. Every entry carries its own anchor and links to
+the rule's, and every rule carries its anchor and links back to its entry, in the form
+given at the top of this guide. No anchor appears twice in a file. Every rule marked
+checked is reported by some check: this package's, one `rationale.json` gives an ID,
+or one in the files `rule_check_files` names, which cite the ID inside a double-quoted
+string, as Go and most other languages write one. Every ID a check reports is in an
+index and marked checked.
 
 The sync check, `CheckSync`, checks that the subtree holds the br-rationale commit it
 was last synced to, as the README describes.
