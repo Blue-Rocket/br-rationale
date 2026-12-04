@@ -43,7 +43,7 @@ subtree is in place, and "cogmer" means cogmer's `docs/writing.md`.
 | W-27 | a present defect only in the open list | br-rationale | "the specification" is "a specification" |
 | W-28 | the log holds only decisions | br-rationale | the guide is "this guide or the project's rules file" |
 | W-29 | a rule says what to do and why | br-rationale | "a maintainer" is "somebody" |
-| W-30 | a decision has its fields | br-rationale | its sentence allowing Support in an older entry moves to cogmer's W-34; a project's own fields are added by `decisions.extra_fields` |
+| W-30 | a decision has its fields | br-rationale | its sentence allowing Support in an older entry moves to cogmer's W-34; a project's own fields are added by `decisions.extra_fields`; the template shows the Limits field and marks each optional field |
 | W-31 | a decision's title states it | br-rationale | none |
 | W-32 | a decision describes the present | br-rationale | none |
 | W-33 | no history words | br-rationale | none |
@@ -55,7 +55,7 @@ subtree is in place, and "cogmer" means cogmer's `docs/writing.md`.
 | W-40 | one decision per entry | br-rationale | none |
 | W-41 | a decision never points to open work | br-rationale | its last sentence, on the specification, joins W-83 |
 | W-42 | evidence is cited by its commit | br-rationale | "a behavior in `cmd/cogmer/behaviors.go`" is "recorded where the documents map says"; the map's row names `behaviors.go` |
-| W-50 | an open item names the problem | br-rationale | the example is a neutral command |
+| W-50 | an open item's form, naming the problem, step or question | br-rationale | the example is a neutral command; an item may be a step outside the program or a question, and the opening sentence names that step or question |
 | W-51 | a long open item holds other detail | br-rationale | none |
 | W-52 | delete a finished open item | br-rationale | none |
 | W-53 | the open list groups by milestone | br-rationale | none |

@@ -78,7 +78,7 @@ read the paths it names.
 | <a id="index-w-40"></a>[W-40](#w-40) | an entry records one decision | judgment |
 | <a id="index-w-41"></a>[W-41](#w-41) | a decision never points to open work | checked |
 | <a id="index-w-42"></a>[W-42](#w-42) | evidence is cited by the commit that recorded it | judgment |
-| <a id="index-w-50"></a>[W-50](#w-50) | an open item names the problem | judgment |
+| <a id="index-w-50"></a>[W-50](#w-50) | an open item's form, naming the problem, step or question rather than the fix | judgment |
 | <a id="index-w-51"></a>[W-51](#w-51) | a long open item holds detail of another kind | judgment |
 | <a id="index-w-52"></a>[W-52](#w-52) | delete a finished open item, and say in the deleting commit what it found | judgment |
 | <a id="index-w-53"></a>[W-53](#w-53) | the open list groups items by milestone, and a finished one leaves no record | judgment |
@@ -337,22 +337,16 @@ project whose decisions cite another repository's decisions writes each such cit
 with the name `rationale.json` gives that set, such as "public D-054", so that a reader
 can tell which log it names.
 
-A decision is not built when the program built from the commit that holds it lacks
-code that does what it decides, and active when that code is written and tested. A
-decision whose code is written and tested is active even while what it decides waits
-on a step outside the program, such as a key signed elsewhere, a file a server must
-serve or a service somebody must run, and the open list names that step. A status
-read this way changes with the code, and not with the step that lets users reach the
-code.
-
-**Limits.** is rare: an entry has one only when something that nothing checks could
-hurt a reader who did not know it. A project's rules file can define fields of its
-own, which `decisions.extra_fields` in `rationale.json` names with the template field
-each follows.
-
 <a id="w-30" href="#index-w-30">↑ index</a>
 
-W-30. An entry follows this template:
+W-30. An entry has a **Date:** line whose status is "active" or "not built" and which
+ends with **Areas:**, a comma-separated list of one or more areas from the areas file,
+`docs/decisions/areas.md`, then **Decision.**, an optional **Rejected.**, an optional
+**Limits.** and an optional **Revisit when**, in that order. A project's rules file
+can define fields of its own, which `decisions.extra_fields` in `rationale.json`
+names with the template field each follows, and each such field stands in that place.
+Omit an optional field when it has nothing to hold. An entry follows this template, in
+which `<!-- optional -->` marks each optional field:
 
 ```markdown
 # D-NNN — <what was decided, as a statement>
@@ -362,18 +356,28 @@ W-30. An entry follows this template:
 **Decision.** <Two or three plain sentences: what we do, and the reason that
 persuaded us. The first sentence must make sense on its own.>
 
+<!-- optional -->
 **Rejected.**
 - *<Alternative.>* <Why not, in one or two sentences.>
 
+<!-- optional -->
+**Limits.** <What nothing checks that could hurt a reader who did not know it, such
+as what the decision does not decide.>
+
+<!-- optional -->
 **Revisit when** <a condition somebody could observe>.
 ```
 
-An entry has a **Date:** line whose status is "active" or "not built" and which ends with
-**Areas:**, a comma-separated list of one or more areas from the areas file,
-`docs/decisions/areas.md`, then **Decision.**, an optional **Rejected.**, an optional
-**Limits.** and an optional **Revisit when**, in that order, with any field the
-project's rules file adds in its place. Omit an optional field when it has nothing to
-hold.
+A decision is not built when the program built from the commit that holds it lacks
+code that does what it decides, and active when that code is written and tested. A
+decision whose code is written and tested is active even while what it decides waits
+on a step outside the program, such as a key signed elsewhere, a file a server must
+serve or a service somebody must run, and the open list names that step. A status
+read this way changes with the code, and not with the step that lets users reach the
+code.
+
+**Limits.** is rare: an entry has one only when something that nothing checks could
+hurt a reader who did not know it.
 
 <a id="w-31" href="#index-w-31">↑ index</a>
 
@@ -492,19 +496,23 @@ has to be committed before anything can cite it.
 
 <a id="w-50" href="#index-w-50">↑ index</a>
 
-W-50. An item takes this form, and its opening sentence names the problem, not the
-fix:
+W-50. An item takes this form. An item is a problem, a step outside the program that
+something waits on, such as a key somebody must sign, or a question not yet answered.
+Its opening sentence names the problem, names the step with what waits on it, or states
+the question, and never names a fix:
 
 ```markdown
-**<The problem or task, in one sentence a reader could act on.>** <What happens
-now, observed or read from the code, with the date. Who it affects and how.>
+**<The problem, step or question, in one sentence a reader could act on.>** <What
+happens now, observed or read from the code, with the date. Who it affects and how.>
 
 <What would fix it. If there are several options, list them, each with its cost.
 If something is unknown, say what would answer it.>
 ```
 
 An opening sentence such as "`status` on first use fails instead of answering" names
-a problem, and one such as "Make cli.sh exit 0" names a fix.
+a problem, one such as "No install can check a release until the release key is signed
+outside the project" names a step and what waits on it, and one such as "Make cli.sh
+exit 0" names a fix.
 
 <a id="w-51" href="#index-w-51">↑ index</a>
 
