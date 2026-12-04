@@ -118,11 +118,13 @@ configures for the specification and the behavior registry.
 6. Point citations of a general rule "in `docs/writing.md`" at `rationale/writing.md`:
    `CLAUDE.md` (W-42), `docs/CLAUDE.md`, and the working material in `docs/work/`.
    D-115 (a centralized component must trace to a disclosed tradeoff) cites "W-82 in
-   `docs/writing.md`" for a benefit to the builders not counting, which is W-82a there.
-7. Run `go test ./cmd/cogmer -run 'TestRationale|TestCitations|TestBehaviorReliance|TestDecisionLog'`.
-
-Seven moved tombstones name `docs/writing.md`. Six of them name a target that now
-lives in `rationale/writing.md`: W-22, W-42, W-85, the heading "Enforcement", which two
-name, and the heading "Where a thing is written". The check resolves a moved
-tombstone's target in every rules file, so they pass unchanged; rewriting them to name
-`rationale/writing.md` is the maintainer's choice.
+   `docs/writing.md`" for a compromise that benefits only its builders, which W-82a
+   there covers.
+7. Rewrite the six moved tombstones whose target is now in `rationale/writing.md` to
+   name that file, keeping each date and target: D-125 (a judgment word's marker,
+   W-22), D-128 (evidence cited by its commit, W-42), D-098 (a change to what the system
+   is updates the specification, W-85), D-124 (the writing test reads Markdown,
+   "Enforcement"), D-126 (rules that need a reader are reviewed by a skill,
+   "Enforcement"), and D-100 (each document answers one question, "Where a thing is
+   written"). D-122 (the two READMEs, W-75) names `docs/writing.md`, which holds W-75.
+8. Run `go test ./cmd/cogmer -run 'TestRationale|TestCitations|TestBehaviorReliance|TestDecisionLog'`.

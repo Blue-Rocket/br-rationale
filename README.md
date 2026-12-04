@@ -175,6 +175,22 @@ without it, so an agent would have to open the configuration before writing, and
 citations in its rows would not be checked. Writing it in both places would need a
 check that the two agree, and an edit to either would have to be made twice.
 
+## Sharing another project's patterns or values
+
+br-rationale ships no patterns and no values. A list of patterns is the selection one
+project follows (W-55), and a value is one project's commitment (W-58). A project that
+follows every pattern in another project's list, or holds another project's values,
+imports that file into its agent instructions with an `@` line naming it in a checkout
+of the other project, such as `@../app/docs/patterns.md`, and keeps no copy. Each
+machine then needs a checkout of the other project at that path, as
+`external_decisions` needs one at its `root`, and picks up a change on its next pull. Claude Code 2.1.328 keeps a setting for each
+project, `hasClaudeMdExternalIncludesApproved` in `~/.claude.json`, which by its name
+records whether the user approved imports from outside the project (read on
+2026-12-04 from the file, not observed in a run). A project that follows
+only part of a list writes its own, since a pattern it does not follow belongs in no
+list of its. `roles.patterns` and `roles.values` name the project's own files, and the
+other project's checks cover the imported ones.
+
 ## Updating, and sending changes back
 
 Make a change to br-rationale in br-rationale, run its tests there, and take it into

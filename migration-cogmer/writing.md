@@ -62,11 +62,11 @@ that benefits the person).
 ## Enforcement in cogmer
 
 `rationale.json` names the specification, so the rules on a specification in
-`rationale/writing.md` apply to it, and their checks run. It names the behavior registry,
-whose IDs the test reads from `AllBehaviors`, so each BNN must be an entry, and it
-exempts each registry heading in `docs/relied-on-behaviors.md` from the header rule.
-The files in `plugin/commands/` are instructions to the model and are not documents,
-so `documents` leaves them out, while their citations are checked.
+`rationale/writing.md` apply to it, and their checks run. It names the behavior
+registry, whose IDs the test reads from `AllBehaviors`, so each BNN must be an entry,
+and it exempts each registry heading in `docs/relied-on-behaviors.md` from the header
+rule. The files in `plugin/commands/` are instructions to the model and are not
+documents, so `documents` leaves them out, while their citations are checked.
 
 `TestBehaviorRelianceStartsWithWhatBreaks`, in `cmd/cogmer/structure_test.go`, checks
 that each behavior's `Reliance` starts "If this changes".

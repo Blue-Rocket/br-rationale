@@ -230,7 +230,8 @@ the project's rule that bans it.
 
 The documents map is a table that names each document and the question it answers.
 It is written once, in the file that `roles.documents_map` in `rationale.json` names,
-which is usually the agent instructions, so that an agent reads it before it writes.
+which is usually the agent instructions, so that an agent reads the map before writing
+anything.
 
 W-25. Write each fact in the one document whose question it answers, and nowhere
 else.
@@ -582,8 +583,8 @@ a file in the decision directory, and each citation into another repository's de
 a file in that repository's checkout, which `external_decisions` names. A citation
 written with another set's prefix and without its name is reported, since a reader
 cannot tell which log it means. Each § must name a numbered heading or numbered step
-in the specification, when `spec` names one (W-10), and each citation of a registry an entry
-in it, when `registries` names one. Each `<commit>:<path>` must be a file that commit
+in the specification, when `spec` names one (W-10), and each citation of a registry an
+entry in it, when `registries` names one. Each `<commit>:<path>` must be a file that commit
 holds, when `commit_citations` is set. No document is exempt by default. A decision
 that was withdrawn keeps its tombstone, so citations of it still resolve.
 
@@ -622,8 +623,8 @@ package's, one `rationale.json` gives an ID, or one in the files `rule_check_fil
 names, which cite the ID inside a Go string literal. Every ID a check reports is in
 an index and marked checked.
 
-`CheckSync` checks that the subtree holds the br-rationale commit it was last synced to, as the
-README describes.
+`CheckSync` checks that the subtree holds the br-rationale commit it was last synced to,
+as the README describes.
 
 The rules no test can decide are reviewed by the `writing-review` skill, which a
 person or an agent runs. Run it on a document before taking it off the exemption list,
