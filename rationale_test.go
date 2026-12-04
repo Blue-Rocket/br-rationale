@@ -73,7 +73,7 @@ func edit(t *testing.T, root, rel, old, new string) {
 }
 
 func TestTheFixturesPass(t *testing.T) {
-	for _, name := range []string{"cogmerlike", "hostlike"} {
+	for _, name := range []string{"cogmerlike", "lendinglike"} {
 		t.Run(name, func(t *testing.T) { CheckTree(t, filepath.Join("testdata", name)) })
 	}
 }
@@ -317,13 +317,13 @@ func TestDecisionProblemsCatchesEachRule(t *testing.T) {
 }
 
 func TestDecisionProblemsUseTheProjectsPrefix(t *testing.T) {
-	c := fixture(t, "hostlike")
-	log := "# Log\n\n# H-001 — T\n\n**Status:** withdrawn 2026-09-20. Replaced by H-002 (words).\n\n" +
-		"# H-002 — R\n\n**Date:** 2026-09-23 · **Status:** active · **Areas:** anything\n\n**Decision.** x\n\n**Rejected.** y\n\n" +
-		"# H-003 — S\n\n**Date:** 2026-09-23 · **Status:** active · **Areas:** hosting\n\n**Rejected.** y\n"
+	c := fixture(t, "lendinglike")
+	log := "# Log\n\n# L-001 — T\n\n**Status:** withdrawn 2026-09-20. Replaced by L-002 (words).\n\n" +
+		"# L-002 — R\n\n**Date:** 2026-09-23 · **Status:** active · **Areas:** anything\n\n**Decision.** x\n\n**Rejected.** y\n\n" +
+		"# L-003 — S\n\n**Date:** 2026-09-23 · **Status:** active · **Areas:** lending\n\n**Rejected.** y\n"
 	got := c.DecisionProblems(log, nil, nil)
-	if len(got) != 1 || !strings.HasPrefix(got[0], "H-003 has no **Decision.**") {
-		t.Errorf("got %q, want only H-003's missing Decision", got)
+	if len(got) != 1 || !strings.HasPrefix(got[0], "L-003 has no **Decision.**") {
+		t.Errorf("got %q, want only L-003's missing Decision", got)
 	}
 }
 
@@ -430,7 +430,7 @@ func TestCitationProblemsCatchesEachKind(t *testing.T) {
 }
 
 func TestExternalCitationsCatchEachKind(t *testing.T) {
-	c := fixture(t, "hostlike")
+	c := fixture(t, "lendinglike")
 	targets, notes, err := c.LoadTargets()
 	if err != nil || len(notes) > 0 {
 		t.Fatalf("LoadTargets: %v %q", err, notes)
@@ -439,9 +439,9 @@ func TestExternalCitationsCatchEachKind(t *testing.T) {
 		src  string
 		want []string
 	}{
-		{"H-001 and public D-001 and public\nD-002.", nil},
+		{"L-001 and public D-001 and public\nD-002.", nil},
 		{"Public D-001 opens the sentence.", nil},
-		{"See H-009.", []string{"1: cites H-009, which has no file in docs/decisions/ (W-09)"}},
+		{"See L-009.", []string{"1: cites L-009, which has no file in docs/decisions/ (W-09)"}},
 		{"See public D-009.", []string{"1: cites public D-009, which has no file in ../publiclike/docs/decisions/ (W-09)"}},
 		{"See D-001.", []string{"1: cites D-001 without naming its set; write public D-001 (W-09)"}},
 		{"See D-0012 and HD-001.", nil},
@@ -451,13 +451,13 @@ func TestExternalCitationsCatchEachKind(t *testing.T) {
 			t.Errorf("%q: got %q, want %q", tc.src, got, tc.want)
 		}
 	}
-	if got := c.ExplanationCitations([]byte("As public D-001 says, and H-002.\n")); fmt.Sprint(got) != fmt.Sprint([]string{"1: H-002", "1: public D-001"}) {
+	if got := c.ExplanationCitations([]byte("As public D-001 says, and L-002.\n")); fmt.Sprint(got) != fmt.Sprint([]string{"1: L-002", "1: public D-001"}) {
 		t.Errorf("ExplanationCitations = %q", got)
 	}
 }
 
 func TestAnAbsentExternalSetFailsUnlessOptional(t *testing.T) {
-	root := copyFixture(t, "hostlike")
+	root := copyFixture(t, "lendinglike")
 	if err := os.RemoveAll(filepath.Join(filepath.Dir(root), "publiclike")); err != nil {
 		t.Fatal(err)
 	}
