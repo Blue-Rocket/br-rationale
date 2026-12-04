@@ -1,6 +1,6 @@
 ---
 name: writing-review
-description: Review documents or a commit message in this repository against the writing rules (br-rationale's writing.md and the project's rules file), for the rules no test can decide. Use when asked to review writing, before committing a change to a document, and as the last step of rewriting a document. Reports findings for a person to decide on; applies nothing.
+description: Review documents or a commit message in this repository against the writing rules (br-rationale's writing.md and the project's rules file), for the rules that need a reader's judgment. Use when asked to review writing, before committing a change to a document, and as the last step of rewriting a document. Reports findings for a person to decide on; applies nothing.
 ---
 
 # Writing review
@@ -71,7 +71,7 @@ reading is arguable, report it as a question rather than a finding.
 Read each pronoun against every noun before it in its own sentence as well as in the
 sentences before. A pronoun that could mean the subject or the object, or a noun in an
 earlier phrase, breaks W-03 even when nothing earlier than the sentence is in doubt,
-and no test can find it.
+and only a reader can tell which noun the pronoun means.
 
 Check every citation's few words against what it cites. Open the decision, the
 section or the file and confirm the words describe it and the fact attributed to

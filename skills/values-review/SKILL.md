@@ -9,7 +9,8 @@ background: false
 # Values review
 
 A project's values file states what the project holds itself to, and every session
-reads it, but no test checks that a change keeps it. This review reads a change beside
+reads it. Whether a change keeps a value is a judgment about what the change gives up
+and for whom, which takes reading the change beside the value. This review reads a change beside
 the values and reports, for each value, where the change keeps it, where it may break
 it, and what it gives up and for whom. A value is most often broken in code: a new log
 line, a new destination for data, a slower or noisier path, a removed check, or a

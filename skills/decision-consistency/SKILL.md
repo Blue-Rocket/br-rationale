@@ -8,8 +8,10 @@ background: false
 
 # Decision consistency
 
-No test reads two decisions against each other: the tests check that each entry is
-well formed and that what it cites exists. This check reads the decisions a push
+Whether a decision contradicts another, revives an alternative another rejected, or
+leaves an earlier entry unrewritten takes reading both, which is a judgment, while the
+checks judge each entry alone: its form and whether what it cites exists. This check
+reads the decisions a push
 changes beside the active decisions they touch, and reports where they disagree. It
 reports and never edits a decision. The person decides what to change.
 

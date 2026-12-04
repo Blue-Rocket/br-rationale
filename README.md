@@ -231,8 +231,9 @@ project writes it once, in its agent instructions, and `roles.documents_map` in
 session, so an agent has the table before it writes without opening another file. A
 person edits it as Markdown, and when `citation_sources` includes the file, the
 citation check resolves each decision, section, registry entry and commit the table
-cites. No check compares the table with anything; the `writing-review` skill reads it
-to judge W-25.
+cites. Whether a fact sits in the document whose question it answers is a judgment, so
+the `writing-review` skill reads the table to judge W-25 (each fact is written in one
+document).
 
 Writing the map as JSON in `rationale.json` alone would leave the agent instructions
 without it, so an agent would have to open the configuration before writing, and the
@@ -243,10 +244,9 @@ check that the two agree, and an edit to either would have to be made twice.
 
 The `values-review` skill reads each change beside the project's values file, which
 says what the project holds itself to, such as what it owes the people who use it.
-The agent instructions import the values file, so every session reads it. Reading the
-file does not show whether a change keeps the values, and no test can show whether it
-does. The
-skill reads the code as well as the documents, because a value is most often broken in
+The agent instructions import the values file, so every session reads it. Whether a
+change keeps a value is a judgment about what the change gives up and for whom, which
+takes reading the change beside the value. The skill reads the code as well as the documents, because a value is most often broken in
 code: a new log line, a new destination for data, a slower or noisier path, a removed
 check, or a default that suits the maintainer more than the user.
 

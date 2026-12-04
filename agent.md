@@ -18,22 +18,25 @@
 - **Check `git log` before concluding something was removed.** `git log -S` across
   all commits answers "was this ever written?", which is a different question from
   "is it here now?".
-- **Cite nothing you have not confirmed exists.** The citation check fails for a
-  citation that resolves to nothing, but not for one that resolves to an entry holding
-  something else, so check what the entry says.
+- **Cite nothing you have not confirmed exists, and check what the entry says.** A
+  citation can name an entry that exists and holds something other than what the
+  citing text says of it, and only reading the entry shows that.
 - **Never commit past a failing test.** A pipeline such as
   `go test ./... | tail && git commit` reports the status of its last command, so a
   failing test does not stop the commit, and the test result has to gate the command
   itself.
-- **Check changed decisions against the rest before pushing them.** No test reads two
-  decisions against each other. A push that changes the decision log is stopped by a
-  hook in the project's Claude Code settings until the `decision-consistency` skill has
-  run for that commit, in a subagent, and its findings go to the person.
-- **Review each push against the values.** No test checks that a change keeps the
-  project's values. In a project whose `rationale.json` names a values file that
-  exists, every push that sends a commit is stopped by a hook in the project's Claude
-  Code settings until the `values-review` skill has run for the commit at its head, in
-  a subagent, and its findings go to the person.
+- **Check changed decisions against the rest before pushing them.** Whether a
+  decision contradicts another, revives an alternative another rejected, or leaves an
+  earlier entry unrewritten takes reading both, which is a judgment and not a test. So
+  a push that changes the decision log is stopped by a hook in the project's Claude
+  Code settings until the `decision-consistency` skill has run for that commit, in a
+  subagent, and its findings go to the person.
+- **Review each push against the values.** Whether a change keeps a value is a
+  judgment about what the change gives up and for whom, which no test can make. So in
+  a project whose `rationale.json` names a values file that exists, every push that
+  sends a commit is stopped by a hook in the project's Claude Code settings until the
+  `values-review` skill has run for the commit at its head, in a subagent, and its
+  findings go to the person.
 - **Corrections are clean replacements.** Leave no superseded text, and do not narrate
   what the old text said.
 - **Give every citation a few words**, such as "D-054 (verification gates sync)"
