@@ -162,10 +162,9 @@ default and not only in a test, and that nothing after it undoes the effect, suc
 log line that a level filters out or a request behind a setting that is off. Where
 confirming needs a run you cannot make, report a question instead.
 
-The maintainer is whoever builds the project. Where the project also runs a service,
-as an operator, a benefit to that service is a benefit to the maintainer unless the
-values file says otherwise; where it is not clear whose a benefit is, report a
-question.
+Where the maintainer also runs a service the change serves, as an operator, and the
+values file does not say whether a benefit to that service counts as the maintainer's,
+report the trade as a question that names both readings.
 
 When an active decision records the trade-off a finding describes, name the decision
 with its few words in the finding. The finding stands: the decision shows the choice
