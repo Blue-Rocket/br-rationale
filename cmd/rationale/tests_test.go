@@ -115,6 +115,8 @@ func jsonString(s string) (string, error) {
 func testRepo(t *testing.T) (string, string) {
 	t.Helper()
 	needGit(t)
+	// A failing run of the whole suite keeps its log in a temporary directory.
+	t.Setenv("TMPDIR", t.TempDir())
 	root := t.TempDir()
 	write(t, root, "rationale.json", `{"tests": {"short": "test -f ok", "full": "test -f ok && test -f full-ok"}}`)
 	write(t, root, "ok", "")
