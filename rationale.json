@@ -1,7 +1,7 @@
 {
   "guide": "writing.md",
   "documents": ["*.md"],
-  "citation_sources": ["*.md", "skills/*/SKILL.md", "hooks/*", "githooks/*", "scripts/*", "bin/*", "cmd/**/*.go"],
+  "citation_sources": ["*.md", "skills/*/SKILL.md", "hooks/*", "githooks/*", "scripts/*", "bin/*", "trackers/*/*", "cmd/**/*.go"],
   "roles": {"agent": ["agent.md"]},
   "commit_citations": true,
   "exempt": {

@@ -74,7 +74,7 @@ func edit(t *testing.T, root, rel, old, new string) {
 }
 
 func TestTheFixturesPass(t *testing.T) {
-	for _, name := range []string{"cogmerlike", "lendinglike"} {
+	for _, name := range []string{"cogmerlike", "lendinglike", "trackerlike"} {
 		t.Run(name, func(t *testing.T) { CheckTree(t, filepath.Join("testdata", name)) })
 	}
 }

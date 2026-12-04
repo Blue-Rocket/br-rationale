@@ -1,0 +1,21 @@
+{
+  "guide": "../../writing.md",
+  "documents": ["*.md", "docs/*.md", "docs/decisions/*.md", "docs/work/*/*.md"],
+  "citation_sources": ["*.md", "docs/*.md", "docs/decisions/*.md", "docs/work/*/*.md"],
+  "roles": {"work": "docs/work", "agent": ["CLAUDE.md"], "documents_map": "CLAUDE.md"},
+  "open_items": {
+    "mode": "tracker",
+    "tracker": {
+      "kind": "fake",
+      "project": "acme/notes",
+      "reference": "(?:^|[\\s(])#(\\d+)\\b",
+      "link": "https://tracker.example/acme/notes/items/{id}",
+      "list": "sh tracker/fake.sh list",
+      "read": "sh tracker/fake.sh read",
+      "create": "sh tracker/fake.sh create"
+    }
+  },
+  "decisions": {"prefix": "N-", "dir": "docs/decisions"},
+  "spec": {"path": "docs/spec.md"},
+  "project_names": ["notekeeper"]
+}

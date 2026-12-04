@@ -23,9 +23,23 @@ person decides what to change.
 Read `rationale.json` at the repository root. `roles.values` names the values file. If
 it names none, or the file does not exist, say so and stop. `decisions` names the
 decision log's directory (`<dir>`) and prefix (`<P>`), `spec` the specification,
-`roles.open` the open list, `roles.agent` the files loaded into every session, and
-`citation_sources` the files that may cite a decision, which is where the code that
-builds one is found.
+`roles.open` the open list, `open_items` whether the open items are kept in a tracker
+instead, `roles.agent` the files loaded into every session, and `citation_sources` the
+files that may cite a decision, which is where the code that builds one is found.
+
+In tracker mode, the open items are not files in the repository. Read them once into
+`$d`, the directory section 2 makes for the run, and search it wherever this review
+reads the open list:
+
+```
+rationale/bin/rationale items list > "$d/items.jsonl"
+for id in $(sed 's/^{"id":"\([^"]*\)".*/\1/' "$d/items.jsonl"); do
+  rationale/bin/rationale items read "$id" > "$d/item-$id.md"
+done
+```
+
+In br-rationale's own repository, run `go run ./cmd/rationale` in place of
+`rationale/bin/rationale`.
 
 Read the values file whole. Each paragraph under its title is one value. A value has
 no ID and no number, so name one in a finding only by quoting its words: the shortest
@@ -69,7 +83,9 @@ is broken most often in the first:
 2. The decisions the range adds or changes, each read whole.
 3. The specification, the README, the agent instructions and any document that tells
    a user what the program does.
-4. Everything else, such as the open list and working material.
+4. Everything else, such as the open list and working material. In tracker mode, the
+   open items are not in the diff; read the ones the change names, or that name what
+   it changes, from `$d`.
 
 Read code as code, not as a diff. For each changed function, read the whole function
 as it stands at the end of the range, and read its callers far enough to know when it

@@ -291,6 +291,8 @@ func runFullOn(commit, tree, sub, gitDir, command string, say func(string, ...an
 			cmd.Env = append(cmd.Env, kv)
 		}
 	}
+	// A tracker that cannot be reached is noted, not reported, inside a hook.
+	cmd.Env = append(cmd.Env, rationale.InHookEnv+"=1")
 	err = cmd.Run()
 	log.Close()
 	removeCheckout()

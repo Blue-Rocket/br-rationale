@@ -13,8 +13,8 @@ Apache License 2.0, in `LICENSE`.
 ## What a project gets
 
 - `writing.md`, the rules for every document, each with an ID, and a template for each
-  kind of item: a decision, an item in the open list, a pattern, a value, an
-  explanation and a commit message.
+  kind of item: a decision, an open item, a pattern, a value, an explanation and a
+  commit message.
 - The `rationale` command, which checks the rules a program can decide, run through
   the launcher `bin/rationale`. A Go project can call the same checks from its tests
   as a Go package instead.
@@ -32,6 +32,8 @@ Apache License 2.0, in `LICENSE`.
   pre-push hook that runs the whole suite before a push on a commit that has none.
 - `agent.md`, the working rules an agent needs in every session, for the project's
   `CLAUDE.md` to import.
+- Scripts in `trackers/github/` for a project that keeps its open items as GitHub
+  issues rather than in a file, as "Open items in a file or a tracker" describes.
 
 A project keeps what is its own: its values, the patterns it has selected, its
 specification, its decisions, its documents map, and a rules file for the documents
@@ -324,7 +326,8 @@ number of directories.
 | `rule_check_files` | the project's own checks, whose double-quoted strings cite the rules they report |
 | `documents` | globs of the documents a person reads, which the word and structure checks read |
 | `citation_sources` | globs of every file whose citations are checked, code included |
-| `roles` | `open`, `work`, `explanations`, `patterns`, `values`, `agent`, a list of files loaded into every agent session, and `documents_map`, the file that holds the documents map |
+| `roles` | `open`, which names the open list in file mode; `work`, `explanations`, `patterns`, `values`, `agent`, a list of files loaded into every agent session; and `documents_map`, the file that holds the documents map |
+| `open_items` | where the open items are kept: `mode`, `file` by default or `tracker`, and in tracker mode `tracker`, as "Open items in a file or a tracker" describes |
 | `decisions` | the project's decision log: `prefix` such as `D-`, `dir`, `areas`, the areas file, and `extra_fields`, fields the project's rules file adds to the template, each with `name`, `after` (the template field it follows), `sourced_list` (a list whose items each name a source) and `rule` (the ID of the rule that defines it) |
 | `external_decisions` | other repositories' logs this one cites: `cite_as` such as `public D-`, `prefix`, `root` (that repository's checkout), `dir`, and `optional` |
 | `spec` | `path`, the project's specification, whose numbered headings a § citation names; the rules on a specification, W-10 and W-80 to W-86, apply only when it is set |
@@ -362,6 +365,80 @@ checkout, and writes each such citation with the set's name, such as "public D-0
 ]
 ```
 
+## Open items in a file or a tracker
+
+A project keeps its open items, the problems, steps and questions not yet settled, in
+one of two modes, which `open_items` in `rationale.json` names. The rules in
+`writing.md` apply to an open item in either mode, and say where the two differ.
+
+In file mode, the default, the items are the open list, the file `roles.open` names,
+such as `docs/open.md`, and working material is a document directly in the directory
+`roles.work` names. A configuration without `open_items` is in file mode.
+
+In tracker mode, each item is an item in an issue tracker. br-rationale reaches the
+tracker only through three commands that `rationale.json` names, so it knows no
+tracker's interface, and the credentials stay with the tracker's own command-line
+tool. Working material for an
+item is in a folder named for the item's ID under `roles.work`, such as
+`docs/work/123/`. `roles.open` is not set.
+
+| field of `open_items.tracker` | what it names |
+|---|---|
+| `kind` and `project` | the tracker, such as `github`, and the project in it, such as `owner/repo` |
+| `reference` | the regular expression of a reference to an item as a document writes it, such as `(?:^\|[\s(])#(\d+)\b` for `#123` or `\b(PROJ-\d+)\b`; its first group is the item's ID |
+| `link` | an item's address, with `{id}` where the ID goes |
+| `list` | a command that prints each open item as a line of JSON, `{"id": "123", "title": "…", "group": "…"}`, where `group` is the optional milestone or label the item is grouped under |
+| `read` | a command that takes an ID and prints the item as Markdown: `# <title>`, a blank line, and the body |
+| `create` | a command that takes a title and the path of a file holding the body, creates the item, and prints its ID |
+
+Each command runs with `sh -c` at the project's root, with its arguments after it, and
+with `RATIONALE_TRACKER_KIND` and `RATIONALE_TRACKER_PROJECT` set to `kind` and
+`project`. `rationale items list`, `rationale items read <id>` and
+`rationale items create --title <title> --body-file <file>` run them, and
+`rationale items check <file>` runs the word and structure checks on an item saved as
+Markdown, such as one read from the tracker or a draft not yet created.
+
+For GitHub Issues, the scripts in `trackers/github/` run `gh`:
+
+```json
+"roles": {"work": "docs/work", "agent": ["CLAUDE.md"], "documents_map": "CLAUDE.md"},
+"open_items": {
+  "mode": "tracker",
+  "tracker": {
+    "kind": "github",
+    "project": "owner/repo",
+    "reference": "(?:^|[\\s(])#(\\d+)\\b",
+    "link": "https://github.com/owner/repo/issues/{id}",
+    "list": "rationale/trackers/github/list.sh",
+    "read": "rationale/trackers/github/read.sh",
+    "create": "rationale/trackers/github/create.sh"
+  }
+}
+```
+
+`list.sh` runs `gh issue list --json number,title,state,milestone,labels` and prints
+each issue's number as its ID and its milestone as its group, `read.sh` runs
+`gh issue view <n> --json title,body`, and `create.sh` runs
+`gh issue create --title … --body-file …` and prints the number at the end of the
+address `gh` prints. A project that groups its issues by label
+copies `list.sh` and sets `group` from `.labels` instead.
+
+Another tracker plugs in with three scripts of the same form, each calling that
+tracker's own command-line tool or API with the credentials the tool keeps, and a
+`reference` and `link` for its items, such as `\b(PROJ-\d+)\b` and
+`https://example.atlassian.net/browse/{id}` for Jira.
+
+What each check reports in tracker mode is in `writing.md`, under "Enforcement". Only
+the `open` check runs a tracker command, and only when the working-material directory
+holds anything. When that command fails, as it does offline or when the tracker is
+down, `rationale check` fails, so that the check never passes without having checked.
+Inside the git pre-push hook, the check passes with a note instead, because the change
+being pushed can do nothing about an outage of the tracker. The hook sets
+`RATIONALE_IN_HOOK` in the environment of the suite it runs, which is how the check
+knows. A project whose short suite runs `rationale check -short` and that commits
+offline runs `rationale check -short writing citations decisions rules explanations`
+instead, which leaves out the `open` check.
+
 ## Rule IDs across br-rationale and a project
 
 An ID names one rule within a project, across `writing.md` and the project's rules
@@ -369,7 +446,7 @@ file, and is never renumbered, because documents and commits cite it. The rule i
 check fails when two files index one ID.
 
 - A rule for every project lives in `writing.md`. W-100 is retired and names no rule,
-  so a new one takes the next number from W-102.
+  so a new one takes the next number from W-103.
 - A rule for the documents only one project has lives in that project's rules file. A
   rule that was project-specific when the rules were split out of that project keeps
   its number below W-100, and `writing.md` never gives that number to another rule. A
@@ -511,8 +588,8 @@ func TestRationale(t *testing.T) { rationale.CheckTree(t, "../..") }
 
 - `CheckTree(t, root, opts...)` runs every check as a subtest.
 - `CheckWriting`, `CheckCitations`, `CheckDecisions`, `CheckRuleIndex`,
-  `CheckExplanations` and `CheckSync` run one check each. `CheckSync` skips under
-  `go test -short`.
+  `CheckExplanations`, `CheckOpenItems` and `CheckSync` run one check each.
+  `CheckSync` skips under `go test -short`.
 - `ReviewDocuments(t, root, opts...)` runs the word and structure checks on the
   documents `WRITING_REVIEW` names, as `rationale review` does, and skips when it is
   unset.
@@ -529,8 +606,9 @@ The same checks are methods of a `Checker`, made by `New(root, opts...)`, for a
 program that is not a test: `Run(name)` runs one check by the name the command gives
 it, `Review` and `VerifyFindingsFile` are what `review` and `verify-findings` run,
 and `WritingProblems`, `DocumentProblems`, `AllCitationProblems`,
-`AllDecisionProblems`, `RuleIndexProblems`, `ExplanationProblems` and `SyncProblems`
-return each check's problems as strings. `writing.md`, under "Enforcement", says what
+`AllDecisionProblems`, `RuleIndexProblems`, `ExplanationProblems`,
+`OpenItemProblems` and `SyncProblems` return each check's problems as strings.
+`ListItems`, `ReadItem` and `CreateItem` run the tracker's commands. `writing.md`, under "Enforcement", says what
 each check reads and reports.
 
 ## Making a release

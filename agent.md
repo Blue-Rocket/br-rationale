@@ -46,9 +46,16 @@
   what the old text said.
 - **Give every citation a few words**, such as "D-054 (verification gates sync)"
   rather than "D-054", in conversation as well as in files.
-- **An open item is deleted when it is done, never marked done.** The open list groups
-  items by milestone, and nothing records a milestone once its last item is gone
-  (W-53).
+- **Record an open item in three steps: draft it, review it, then add it.** Draft the
+  item in the form the writing rules give it, and run the `writing-review` skill on the
+  draft. In file mode, add it to the open list. In tracker mode, which
+  `open_items` in `rationale.json` names, create it with
+  `rationale items create` only after the person approves the reviewed draft, because
+  a posted item is visible to the whole team at once and cannot be quietly corrected.
+- **An open item is removed when it is done, never marked done.** In file mode it is
+  deleted from the open list, and in tracker mode it is closed by the tracker's
+  convention. Items are grouped by milestone, and nothing records a milestone once its
+  last item is gone (W-53).
 - **The decision log holds only decisions about the system.** How documents are
   written, where a thing goes and how they are checked are rules in the writing rules
   (W-28).

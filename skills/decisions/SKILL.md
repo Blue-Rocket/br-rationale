@@ -17,7 +17,8 @@ Read `rationale.json` at the repository root. `decisions` names the log's direct
 (`<dir>` below), its prefix (`<P>`, such as `D-`) and its areas file. `external_decisions`
 names other repositories' logs this one cites, each with the name its citations carry,
 such as `public D-`, and the path of that repository's checkout. `roles.open` names the
-open list, and `spec`, when present, the specification.
+open list, `open_items` whether the open items are kept in a tracker instead, and
+`spec`, when present, the specification.
 
 ## Find the decisions for an area
 
@@ -41,7 +42,9 @@ open list, and `spec`, when present, the specification.
    checkout. A file whose status is withdrawn, moved or removed names what replaced it.
 
 If no decision covers the area, read the specification's section for it, when the
-project has one, and read the open list for what is unfinished or undecided.
+project has one, and read the open list for what is unfinished or undecided. In
+tracker mode, list the open items with `rationale/bin/rationale items list` and read
+the ones whose titles bear on the area with `rationale/bin/rationale items read <id>`.
 
 ## Before proposing a change
 

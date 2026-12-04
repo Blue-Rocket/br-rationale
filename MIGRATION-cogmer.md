@@ -32,7 +32,7 @@ subtree is in place, and "cogmer" means cogmer's `docs/writing.md`.
 | W-16 | no restating close | br-rationale | none |
 | W-17 | leave out kinds of detail | br-rationale | none |
 | W-18 | every claim is true | br-rationale | none |
-| W-19 | nothing durable cites working material | br-rationale | `docs/open.md` is "the open list" |
+| W-19 | nothing durable cites working material | br-rationale | `docs/open.md` is "an open item"; it adds that in tracker mode each item's material is in a folder named for its ID |
 | W-20 | no em-dash | br-rationale | none |
 | W-21 | none of the words in the table | br-rationale | none |
 | W-22 | a judgment word carries a marker | br-rationale | none |
@@ -40,7 +40,7 @@ subtree is in place, and "cogmer" means cogmer's `docs/writing.md`.
 | W-24 | no status decoration | br-rationale | none |
 | W-25 | each fact in one document | br-rationale | the table it points to is the documents map, in the file `roles.documents_map` names |
 | W-26 | a file loaded every session holds what no check covers | br-rationale | "a test or a behavior check" is "a test" |
-| W-27 | a present defect only in the open list | br-rationale | "the specification" is "a specification" |
+| W-27 | a present defect only as an open item | br-rationale | "the specification" is "a specification"; "in `open.md`" is "as an open item" |
 | W-28 | the log holds only decisions | br-rationale | the guide is "this guide or the project's rules file" |
 | W-29 | a rule says what to do and why | br-rationale | "a maintainer" is "somebody" |
 | W-30 | a decision has its fields | br-rationale | its sentence allowing Support in an older entry moves to cogmer's W-34; a project's own fields are added by `decisions.extra_fields`; the template shows the Limits field and marks each optional field |
@@ -53,12 +53,12 @@ subtree is in place, and "cogmer" means cogmer's `docs/writing.md`.
 | W-38 | a partial change rewrites the earlier entry | br-rationale | none |
 | W-39 | a rewrite keeps every fact | br-rationale | its sentence on dropping Support in a rewrite moves to cogmer's W-34 |
 | W-40 | one decision per entry | br-rationale | none |
-| W-41 | a decision never points to open work | br-rationale | its last sentence, on the specification, joins W-83 |
+| W-41 | a decision never points to open work | br-rationale | its last sentence, on the specification, joins W-83; a tracker's item is named by its address or its reference, citing W-102 |
 | W-42 | evidence is cited by its commit | br-rationale | "a behavior in `cmd/cogmer/behaviors.go`" is "recorded where the documents map says"; the map's row names `behaviors.go` |
-| W-50 | an open item's form, naming the problem, step or question | br-rationale | the example is a neutral command; an item may be a step outside the program or a question, and the opening sentence names that step or question |
+| W-50 | an open item's form, naming the problem, step or question | br-rationale | the example is a neutral command; an item may be a step outside the program or a question, and the opening sentence names that step or question; in a tracker the title is the opening sentence, without bold |
 | W-51 | a long open item holds other detail | br-rationale | none |
-| W-52 | delete a finished open item | br-rationale | none |
-| W-53 | the open list groups by milestone | br-rationale | none |
+| W-52 | delete a finished open item | br-rationale | it adds that in a tracker an item is closed by the tracker's convention, with a closing comment in place of the deleting commit |
+| W-53 | open items are grouped by milestone | br-rationale | it adds that in a tracker the grouping is the tracker's milestones or labels |
 | W-55 | a pattern applies beyond the project | br-rationale | none |
 | W-56 | a pattern names nothing here | br-rationale | "no section, no behavior" is "nothing else a document may cite" |
 | W-57 | a pattern states one rule | br-rationale | none |
@@ -73,12 +73,22 @@ subtree is in place, and "cogmer" means cogmer's `docs/writing.md`.
 | W-80 | one requirement per paragraph | br-rationale | the example is a neutral server |
 | W-81 | the specification carries no dates | br-rationale | none |
 | W-82 | every requirement has a benefit | split: br-rationale and cogmer | br-rationale keeps the benefit to the user or the product owner; the privacy and decentralization sentence, citing D-115, is cogmer's W-82a |
-| W-83 | no status and no plan in the specification | br-rationale | gains W-41's sentence on the specification; `docs/open.md` is "the open list" |
+| W-83 | no status and no plan in the specification | br-rationale | gains W-41's sentence on the specification; `docs/open.md` is "open items" |
 | W-84 | the specification cites no decision | br-rationale | none |
 | W-85 | a change that makes the specification untrue, or adds to it, changes it in the same commit | br-rationale | narrowed: a change below the specification's grain, such as a message's wording, a page's layout or a limit's value, changes only the decision or the code |
 | W-86 | the specification names no field | br-rationale | the example is a neutral order and account |
 | W-90 | the form of a commit message | br-rationale | none |
-| W-91 | a commit that records evidence | br-rationale | `docs/open.md` is "the open list" |
+| W-91 | a commit that records evidence | br-rationale | `docs/open.md` is "an open item" |
+
+W-102, that no decision or specification cites a tracker item's reference, is new in
+br-rationale and has no cogmer counterpart.
+
+cogmer keeps its open items in file mode, and nothing changes for it.
+`migration-cogmer/rationale.json` names `docs/open.md` in `roles.open` and has no
+`open_items`, so the open list stays a file, working material stays directly in
+`docs/work/`, every check that reads the open list runs as before, and the `open`
+check has nothing to check. The rules that differ by mode say what holds in file mode
+as cogmer's own rules did.
 
 The rules on a specification apply in br-rationale only to a project whose
 `rationale.json` names one, and cogmer's does. The sections without an ID move the same

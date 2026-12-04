@@ -23,12 +23,15 @@ const usage = `usage: rationale <command> [arguments]
 
   check [-short] [<check>...]   run the whole-project checks, or the ones named:
                                 writing, citations, decisions, rules,
-                                explanations, sync; -short skips sync
+                                explanations, open, sync; -short skips sync
   review <document>...          run the word and structure checks on the named
                                 documents, whether or not they are exempt
   verify-findings <path>        keep each review finding in the JSON file at
                                 <path> whose quote is in its document, and
                                 write them to <path>.verified
+  items <command>               reach the tracker that holds the open items, in
+                                tracker mode: list, read, check, create; run
+                                rationale items for each one's arguments
   record-sync [<commit>]        record the br-rationale commit the subtree holds
   test [--full]                 run the project's short suite, or its whole
                                 suite, and record the staged tree when it passes
@@ -66,6 +69,8 @@ func run(args []string, stdin io.Reader, stdout, stderr io.Writer) int {
 		return review(args, stdout, stderr)
 	case "verify-findings":
 		return verifyFindings(args, stdout, stderr)
+	case "items":
+		return items(args, stdout, stderr)
 	case "record-sync":
 		return recordSync(args, stdout, stderr)
 	case "test":

@@ -14,7 +14,7 @@ import (
 
 // Checks names each whole-project check, in the order CheckTree and the command's
 // check run them.
-var Checks = []string{"writing", "citations", "decisions", "rules", "explanations", "sync"}
+var Checks = []string{"writing", "citations", "decisions", "rules", "explanations", "open", "sync"}
 
 // Run runs the check named name, one of Checks. It returns the check's problems,
 // and notes on what it could not check, such as an optional external set that is
@@ -25,12 +25,19 @@ func (c *Checker) Run(name string) (problems, notes []string, err error) {
 		problems, err = c.WritingProblems()
 	case "citations":
 		problems, notes, err = c.AllCitationProblems()
+		if err == nil {
+			var refs []string
+			refs, err = c.AllItemReferenceProblems()
+			problems = append(problems, refs...)
+		}
 	case "decisions":
 		problems, err = c.AllDecisionProblems()
 	case "rules":
 		problems, err = c.RuleIndexProblems()
 	case "explanations":
 		problems, err = c.ExplanationProblems()
+	case "open":
+		problems, notes, err = c.OpenItemProblems()
 	case "sync":
 		problems, err = c.SyncProblems()
 	default:

@@ -71,7 +71,7 @@ func runIn(t *testing.T, dir, stdin string, args ...string) (int, string, string
 func TestCheckExitsOneOnAProblemAndNamesItsLine(t *testing.T) {
 	root := fixture(t, "lendinglike")
 	code, out, errOut := runIn(t, root, "", "check")
-	if code != 0 || !strings.Contains(out, "rationale check: no problems in writing, citations, decisions, rules, explanations, sync") {
+	if code != 0 || !strings.Contains(out, "rationale check: no problems in writing, citations, decisions, rules, explanations, open, sync") {
 		t.Fatalf("the fixture gave %d:\n%s%s", code, out, errOut)
 	}
 	appendTo(t, filepath.Join(root, "README.md"), "\nIt is robust, as L-404 says.\n")

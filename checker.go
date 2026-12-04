@@ -141,6 +141,9 @@ func NewWithConfig(root string, cfg *Config, opts ...Option) (*Checker, error) {
 		c.workCitation = regexp.MustCompile(w)
 	}
 	// The task addresses of the trackers a project is likely to use.
+	if l := c.trackerLink(); l != "" {
+		open = append(open, l)
+	}
 	open = append(open, `app\.clickup\.com/t/\S+`, `github\.com/[\w.-]+/[\w.-]+/issues/\d+`, `atlassian\.net/browse/\S+`, `linear\.app/\S+/issue/\S+`)
 	c.openWork = regexp.MustCompile(strings.Join(open, "|"))
 

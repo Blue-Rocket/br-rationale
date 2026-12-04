@@ -30,7 +30,7 @@ func report(t testing.TB, problems []string, err error) {
 }
 
 // CheckTree runs every check as a subtest: writing, citations, decisions, rules,
-// explanations and sync.
+// explanations, open and sync.
 func CheckTree(t *testing.T, root string, opts ...Option) {
 	for _, name := range Checks {
 		t.Run(name, func(t *testing.T) { runCheck(t, root, name, opts) })
@@ -80,6 +80,13 @@ func CheckRuleIndex(t testing.TB, root string, opts ...Option) {
 func CheckExplanations(t testing.TB, root string, opts ...Option) {
 	t.Helper()
 	runCheck(t, root, "explanations", opts)
+}
+
+// CheckOpenItems checks, in tracker mode, that each folder of working material
+// is named for an item the tracker lists open.
+func CheckOpenItems(t testing.TB, root string, opts ...Option) {
+	t.Helper()
+	runCheck(t, root, "open", opts)
 }
 
 // CheckSync checks that the subtree directory is the tree of the br-rationale

@@ -17,8 +17,24 @@ reports and never edits a decision. The person decides what to change.
 
 Read `rationale.json` at the repository root first. `decisions` names the log's
 directory (`<dir>` below) and prefix (`<P>`), `external_decisions` the other logs this
-one cites, `roles.open` the open list, and `citation_sources` the files that may cite a
-decision, which is where the code that builds one is found.
+one cites, `roles.open` the open list, `open_items` whether the open items are kept in
+a tracker instead, and `citation_sources` the files that may cite a decision, which is
+where the code that builds one is found.
+
+In tracker mode, the open items are not files in the repository. Read them once into
+a directory made for the run, and search that directory where this skill searches the
+open list:
+
+```
+d="$(mktemp -d)"
+rationale/bin/rationale items list > "$d/items.jsonl"
+for id in $(sed 's/^{"id":"\([^"]*\)".*/\1/' "$d/items.jsonl"); do
+  rationale/bin/rationale items read "$id" > "$d/item-$id.md"
+done
+```
+
+In br-rationale's own repository, run `go run ./cmd/rationale` in place of
+`rationale/bin/rationale`.
 
 ## 1. Find the changed decisions
 
@@ -44,7 +60,8 @@ For each changed decision, read it whole, then gather:
 - every decision that cites it, with `rg -l '<P>NNN\b' <dir>`;
 - where the decision is built: `rg -l '<P>NNN\b'` over the code and scripts that
   `citation_sources` names, which finds the code and tests that cite it, and the open
-  items that name it, with `rg -n '<P>NNN\b' <open list>`.
+  items that name it, with `rg -n '<P>NNN\b' <open list>`, or in tracker mode
+  `rg -n '<P>NNN\b' "$d"`.
 
 Read the **Decision.**, **Rejected.** and **Limits.** of each. An area with many
 decisions is read by title first, and in full only where a title bears on the

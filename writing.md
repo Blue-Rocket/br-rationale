@@ -16,7 +16,7 @@ and every check and skill reads it with this guide, so an ID names one rule with
 project. IDs here are grouped by section, with gaps, and are never renumbered. A
 number below W-100 that this index does not list is never given to a new rule here,
 because a project's rules file may hold it. W-100 is retired and names no rule. A new
-rule here takes the next number from W-102. A project's new rule takes a number from
+rule here takes the next number from W-103. A project's new rule takes a number from
 W-500, or, where it narrows one rule here for that project, the ID of that rule with a
 letter, such as W-01a.
 
@@ -64,7 +64,7 @@ read the paths it names.
 | <a id="index-w-24"></a>[W-24](#w-24) | no status decoration | checked |
 | <a id="index-w-25"></a>[W-25](#w-25) | each fact is written in one document | judgment |
 | <a id="index-w-26"></a>[W-26](#w-26) | a file loaded every session holds what no check covers | judgment |
-| <a id="index-w-27"></a>[W-27](#w-27) | a present defect is written only in the open list | judgment |
+| <a id="index-w-27"></a>[W-27](#w-27) | a present defect is written only as an open item | judgment |
 | <a id="index-w-28"></a>[W-28](#w-28) | the decision log holds only decisions about the system | judgment |
 | <a id="index-w-29"></a>[W-29](#w-29) | a rule says what to do and why | judgment |
 | <a id="index-w-30"></a>[W-30](#w-30) | a decision has its fields, in order | checked |
@@ -80,8 +80,8 @@ read the paths it names.
 | <a id="index-w-42"></a>[W-42](#w-42) | evidence is cited by the commit that recorded it | judgment |
 | <a id="index-w-50"></a>[W-50](#w-50) | an open item's form, naming the problem, step or question rather than the fix | judgment |
 | <a id="index-w-51"></a>[W-51](#w-51) | a long open item holds detail of another kind | judgment |
-| <a id="index-w-52"></a>[W-52](#w-52) | delete a finished open item, and say in the deleting commit what it found | judgment |
-| <a id="index-w-53"></a>[W-53](#w-53) | the open list groups items by milestone, and a finished one leaves no record | judgment |
+| <a id="index-w-52"></a>[W-52](#w-52) | delete or close a finished open item, and say what it found | judgment |
+| <a id="index-w-53"></a>[W-53](#w-53) | open items are grouped by milestone, and a finished one leaves no record | judgment |
 | <a id="index-w-55"></a>[W-55](#w-55) | a pattern applies beyond this project, and this project follows it | judgment |
 | <a id="index-w-56"></a>[W-56](#w-56) | a pattern names nothing in this repository | checked |
 | <a id="index-w-57"></a>[W-57](#w-57) | a pattern states one rule, then its reason | judgment |
@@ -98,6 +98,7 @@ read the paths it names.
 | <a id="index-w-90"></a>[W-90](#w-90) | the form of a commit message | judgment |
 | <a id="index-w-91"></a>[W-91](#w-91) | a commit that records evidence says how it was run | judgment |
 | <a id="index-w-101"></a>[W-101](#w-101) | a commit message states a rule's substance, never its ID | judgment |
+| <a id="index-w-102"></a>[W-102](#w-102) | no decision or specification cites a tracker item's reference | checked |
 
 ## The reader
 
@@ -225,11 +226,13 @@ something it does not say breaks this rule, although W-09's test passes.
 <a id="w-19" href="#index-w-19">↑ index</a>
 
 W-19. Working material lives in `docs/work/`. It serves one open item, such as a
-checkpoint of a rewrite in progress, and is deleted with that item. It may use the
-**Run:** and **Result:** fields to record a run. Nothing durable cites it, because
-the citation would outlive it: only the open list and other working material may.
-A fact in it that stays true after its item is done moves to a durable record or an
-open item before it is deleted.
+checkpoint of a rewrite in progress, and is deleted with that item. In a project that
+keeps its open items in a tracker, each item's material is in a folder named for the
+item's ID, such as `docs/work/123/`, and the folder is deleted when the item closes.
+Working material may use the **Run:** and **Result:** fields to record a run. Nothing
+durable cites it, because the citation would outlive it: only an open item and other
+working material may. A fact in it that stays true after its item is done moves to a
+durable record or an open item before it is deleted.
 
 ## Words and marks to avoid
 
@@ -305,7 +308,7 @@ unchecked copy is the one that goes wrong without anybody seeing.
 
 <a id="w-27" href="#index-w-27">↑ index</a>
 
-W-27. A defect in the present code is written only in the open list. A sentence
+W-27. A defect in the present code is written only as an open item. A sentence
 about what the code gets wrong is false once the defect is fixed, and in a decision
 or a specification it makes the text around it false with it.
 
@@ -372,7 +375,7 @@ A decision is not built when the program built from the commit that holds it lac
 code that does what it decides, and active when that code is written and tested. A
 decision whose code is written and tested is active even while what it decides waits
 on a step outside the program, such as a key signed elsewhere, a file a server must
-serve or a service somebody must run, and the open list names that step. A status
+serve or a service somebody must run, and an open item names that step. A status
 read this way changes with the code, and not with the step that lets users reach the
 code.
 
@@ -474,8 +477,9 @@ split, so that nothing reversed is copied into a new entry.
 <a id="w-41" href="#index-w-41">↑ index</a>
 
 W-41. A decision never points to open work: not to the open list, not to working
-material in `docs/work/`, and not to a task in a tracker. Open work is deleted or
-closed when it is resolved, so a pointer to it is written knowing it will go stale.
+material in `docs/work/`, and not to an item in a tracker, by its address or by its
+reference (W-102). Open work is deleted or closed when it is resolved, so a pointer to
+it is written knowing it will go stale.
 **Limits.** states the decision's scope, what it does not decide, which stays true
 after a later decision settles the question. The open item points the other way,
 citing the decision it concerns: "D-123 (finding a daemon by the addresses it holds)
@@ -492,14 +496,22 @@ edit has to check against the original again. A findings document kept in the tr
 is that retelling. A reader has to run `git show` to read the evidence, and evidence
 has to be committed before anything can cite it.
 
-### An item in the open list (`docs/open.md`)
+### An open item
+
+A project keeps its open items in one of two places, which `open_items` in
+`rationale.json` names. In file mode, the default, they are the open list, the file
+`docs/open.md`. In tracker mode, each is an item in an issue tracker, such as an issue
+on GitHub, and `rationale.json` names the commands that list, read and create items.
+The rules below hold in either mode, and say where the two differ.
 
 <a id="w-50" href="#index-w-50">↑ index</a>
 
 W-50. An item takes this form. An item is a problem, a step outside the program that
 something waits on, such as a key somebody must sign, or a question not yet answered.
 Its opening sentence names the problem, names the step with what waits on it, or states
-the question, and never names a fix:
+the question, and never names a fix. In the open list, the opening sentence is bold and
+the rest follows it. In a tracker, the item's title is the opening sentence, without
+bold, and its body is the rest:
 
 ```markdown
 **<The problem, step or question, in one sentence a reader could act on.>** <What
@@ -525,19 +537,32 @@ source.
 
 <a id="w-52" href="#index-w-52">↑ index</a>
 
-W-52. Delete an item when it is done; never mark it done. The commit that deletes an
-item says what the item's findings were and what ended the item, and cites the
-commits that recorded the runs those findings rest on. A decision the item produced
-cites the deleting commit.
+W-52. Remove an item when it is done; never mark it done. In file mode, the commit
+that deletes an item from the open list says what the item's findings were and what ended the
+item, and cites the commits that recorded the runs those findings rest on. A decision
+the item produced cites the deleting commit. In a tracker, the item is closed by the
+tracker's convention, such as closing an issue as completed or as not planned, and the
+closing comment says what the findings were and what ended the item, citing the same
+commits. A decision the item produced cites those commits, never the item.
 
 <a id="w-53" href="#index-w-53">↑ index</a>
 
-W-53. The open list groups its items by milestone: a set of related functionality,
-named in a sentence that opens the milestone's section. The section is deleted with
-its last item, and nothing records or refers to a milestone once it is gone. An order
-for the remaining work, when one helps, is the order of the sections, and changes as
-the work does. A plan is ephemeral: the more of it is done, and the more the work
-teaches, the less of it still holds.
+W-53. Open items are grouped by milestone: a set of related functionality. In the
+open list, a sentence that opens the milestone's section names it, and the section is
+deleted with its last item. In a tracker, the grouping is the tracker's own, its
+milestones or its labels, and a milestone is closed with its last item. Nothing in
+the repository records or refers to a milestone or a label once its last item is
+gone. An order for the
+remaining work, when one helps, is the order of the sections or the tracker's
+ordering, and changes as the work does. A plan is ephemeral: the more of it is done,
+and the more the work teaches, the less of it still holds.
+
+<a id="w-102" href="#index-w-102">↑ index</a>
+
+W-102. In tracker mode, neither a decision nor the specification cites an item's
+reference, such as `#123` or `PROJ-123`. A reference is how a document points to an item, and the
+item closes when it is done, so a reference in a durable record names finished work.
+The item cites the decision or the section instead.
 
 ### A pattern (`docs/patterns.md`)
 
@@ -631,7 +656,7 @@ rules file can narrow which benefit justifies a kind of requirement, as W-82a.
 
 W-83. The specification carries no status and no plan. Nothing in it says what is
 built, finished, partial, deferred or next, nothing orders the work, and nothing points
-to open work, as W-41 says of a decision: actions not yet taken are in the open list,
+to open work, as W-41 says of a decision: actions not yet taken are open items,
 and what has been built is the code. A requirement is stated the same way whether or
 not it is met yet. Status in the specification goes stale with every commit, and a
 reader cannot tell a requirement from a report.
@@ -689,7 +714,7 @@ in a file it adds, when the run happened, what was done, enough to repeat it, wh
 seen, and what the run does not show. It names the machines the run used, the version
 of the compiler or interpreter, the version of each dependency the run involved, and
 the version of any other program the run drove. It records
-observations, never instructions: what to do about them goes in the open list.
+observations, never instructions: what to do about them goes in an open item.
 
 <a id="w-101" href="#index-w-101">↑ index</a>
 
@@ -754,7 +779,9 @@ an item in the open list, and as the opening of a paragraph or list item in the 
 instructions. No header sits over a section of three lines or fewer; a document's
 title, the headers a template defines, a registry's generated headings and a
 specification's numbered headings, which § citations name, are exempt. No document
-other than the open list and working material cites working material. The patterns
+other than the open list and working material cites working material. In tracker
+mode, working material is any Markdown document under the working-material directory,
+at any depth. The patterns
 document names no decision, nothing else a document may cite and not the project
 itself, and no document other than the agent instructions names the values or
 patterns document. The specification, when `spec` names one, carries no date (W-81)
@@ -767,7 +794,8 @@ The decisions check, `CheckDecisions`, checks every decision, reading the log as
 Markdown so that a field name inside code does not count as the field. It checks
 W-30, W-33 and W-41 on each, reading each area against the areas file; for W-41
 it rejects a mention of the open list or the working-material directory, or a link to
-a ClickUp, GitHub issue, Jira or Linear task. Every tombstone, whatever its number,
+a ClickUp, GitHub issue, Jira or Linear task, or, in tracker mode, to an item in the
+tracker `rationale.json` names. Every tombstone, whatever its number,
 must hold only its status line. A withdrawn entry must name the decision that
 replaced it, and that decision must have a **Rejected.**. A moved entry must name a
 rules file, and a rule or a heading that this guide or the project's rules file
@@ -791,6 +819,15 @@ checked is reported by some check: this package's, one `rationale.json` gives an
 or one in the files `rule_check_files` names, which cite the ID inside a double-quoted
 string, as Go and most other languages write one. Every ID a check reports is in an
 index and marked checked.
+
+In tracker mode, the citations check also reports each match of the tracker's
+reference pattern in a decision or the specification (W-102), and the open-items
+check, `CheckOpenItems`, runs the tracker's list command when the working-material
+directory holds anything, and reports each entry in the
+working-material directory that is not a folder named for the ID of an item the
+tracker lists open (W-19). When the command fails, the check fails with the command's
+error, except inside the git pre-push hook, where it notes that the folders were not
+checked and passes. In file mode, the open-items check has nothing to check.
 
 The sync check, `CheckSync`, checks that the subtree holds the br-rationale commit it
 was last synced to, as the README describes.

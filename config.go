@@ -37,7 +37,10 @@ type Config struct {
 	// CitationSources are globs of every file whose citations are checked.
 	CitationSources []string `json:"citation_sources"`
 
-	Roles     Roles         `json:"roles"`
+	Roles Roles `json:"roles"`
+	// OpenItems says where the project keeps its open items: in the open list,
+	// the file Roles.Open names, or in a tracker.
+	OpenItems OpenItems `json:"open_items"`
 	Decisions *DecisionSet  `json:"decisions"`
 	External  []ExternalSet `json:"external_decisions"`
 	Spec      *Spec         `json:"spec"`
@@ -66,7 +69,7 @@ type Tests struct {
 
 // Roles names the documents whose rules differ from the rest.
 type Roles struct {
-	Open         string   `json:"open"`         // the list of open work
+	Open         string   `json:"open"`         // the list of open work, in file mode
 	Work         string   `json:"work"`         // the directory of working material
 	Explanations string   `json:"explanations"` // the directory of explanations
 	Patterns     string   `json:"patterns"`     // the patterns document
@@ -76,6 +79,53 @@ type Roles struct {
 	// document and the question it answers: usually the agent instructions file.
 	DocumentsMap string `json:"documents_map"`
 }
+
+// The modes of keeping open items.
+const (
+	// FileMode keeps the open items in the open list, the file Roles.Open names.
+	FileMode = "file"
+	// TrackerMode keeps them in a tracker, reached through the commands the
+	// project supplies.
+	TrackerMode = "tracker"
+)
+
+// OpenItems says how the project keeps its open items.
+type OpenItems struct {
+	// Mode is FileMode, the default, or TrackerMode.
+	Mode    string   `json:"mode"`
+	Tracker *Tracker `json:"tracker"`
+}
+
+// Tracker is an issue tracker that holds the project's open items. Each command
+// runs with sh -c at the root, with its arguments after it, and with
+// RATIONALE_TRACKER_KIND and RATIONALE_TRACKER_PROJECT set to Kind and Project,
+// so that one script serves any project on that kind of tracker. Credentials stay
+// with the tracker's own command-line tool.
+type Tracker struct {
+	// Kind names the tracker, such as "github"; Project names the project in
+	// it, such as "owner/repo".
+	Kind    string `json:"kind"`
+	Project string `json:"project"`
+	// Reference is the regular expression of a reference to an item as a
+	// document writes it, such as `#(\d+)` or `\b(PROJ-\d+)\b`. Its first group
+	// is the item's ID, which the commands take and print, and which names the
+	// item's folder of working material.
+	Reference string `json:"reference"`
+	// Link is the address of an item, with {id} where its ID goes.
+	Link string `json:"link"`
+	// List prints each open item as a line of JSON: {"id", "title"}, and
+	// optionally "group", the milestone or label the item is grouped under.
+	List string `json:"list"`
+	// Read takes an ID and prints the item as Markdown: "# <title>", a blank
+	// line, and its body.
+	Read string `json:"read"`
+	// Create takes a title and the path of a file holding the body, creates the
+	// item, and prints its ID.
+	Create string `json:"create"`
+}
+
+// IsTracker reports whether the project keeps its open items in a tracker.
+func (c *Config) IsTracker() bool { return c.OpenItems.Mode == TrackerMode }
 
 // DecisionSet is the project's own decision log.
 type DecisionSet struct {
@@ -239,6 +289,28 @@ func Parse(data []byte) (*Config, error) {
 			return nil, fmt.Errorf("%s: word pattern %q needs the ID of the rule it enforces", ConfigFile, w.Pattern)
 		}
 	}
+	switch c.OpenItems.Mode {
+	case "", FileMode:
+		if c.OpenItems.Tracker != nil {
+			return nil, fmt.Errorf("%s: open_items names a tracker, so its mode is %q", ConfigFile, TrackerMode)
+		}
+	case TrackerMode:
+		t := c.OpenItems.Tracker
+		if t == nil || t.Kind == "" || t.Project == "" || t.Reference == "" || t.Link == "" || t.List == "" || t.Read == "" || t.Create == "" {
+			return nil, fmt.Errorf("%s: open_items in tracker mode needs a tracker with kind, project, reference, link, list, read and create", ConfigFile)
+		}
+		if re, err := regexp.Compile(t.Reference); err != nil || re.NumSubexp() < 1 {
+			return nil, fmt.Errorf("%s: the tracker's reference %q needs to compile, with a group that captures the item's ID", ConfigFile, t.Reference)
+		}
+		if !strings.Contains(t.Link, "{id}") {
+			return nil, fmt.Errorf("%s: the tracker's link needs {id} where the item's ID goes", ConfigFile)
+		}
+		if c.Roles.Open != "" {
+			return nil, fmt.Errorf("%s: roles.open names the open list, which a project keeping its open items in a tracker does not have", ConfigFile)
+		}
+	default:
+		return nil, fmt.Errorf("%s: open_items mode %q is neither %q nor %q", ConfigFile, c.OpenItems.Mode, FileMode, TrackerMode)
+	}
 	if c.Tests != nil && c.Tests.Full == "" {
 		return nil, fmt.Errorf("%s: tests needs a full command; short is optional and defaults to it", ConfigFile)
 	}
@@ -262,13 +334,18 @@ func (c *Config) isAgent(doc string) bool {
 	return false
 }
 
-// isWork reports whether doc is working material.
+// isWork reports whether doc is working material: a document directly in the
+// working-material directory, or in tracker mode, a document anywhere in the
+// folder of one item.
 func (c *Config) isWork(doc string) bool {
 	if c.Roles.Work == "" {
 		return false
 	}
 	dir := strings.TrimSuffix(c.Roles.Work, "/") + "/"
-	return strings.HasPrefix(doc, dir) && strings.HasSuffix(doc, ".md") && !strings.Contains(doc[len(dir):], "/")
+	if !strings.HasPrefix(doc, dir) || !strings.HasSuffix(doc, ".md") {
+		return false
+	}
+	return c.IsTracker() || !strings.Contains(doc[len(dir):], "/")
 }
 
 // isExplanation reports whether doc is an explanation.

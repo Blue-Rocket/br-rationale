@@ -69,7 +69,11 @@ func (c *Checker) StructureProblems(doc string, src []byte) []string {
 			case isOpen && opensTopLevelParagraph(n):
 			case cfg.isAgent(doc) && opensParagraphOrItem(n):
 			default:
-				report(firstOffset(n), "bold %q, which only a template field, or the opening sentence of an item in %s or %s, may be (W-14)", label, c.openName(), c.agentName())
+				if cfg.IsTracker() {
+					report(firstOffset(n), "bold %q, which only a template field, or the opening sentence of a paragraph or list item in %s, may be (W-14)", label, c.agentName())
+				} else {
+					report(firstOffset(n), "bold %q, which only a template field, or the opening sentence of an item in %s or %s, may be (W-14)", label, c.openName(), c.agentName())
+				}
 			}
 			return ast.WalkSkipChildren, nil
 		case *ast.Text:

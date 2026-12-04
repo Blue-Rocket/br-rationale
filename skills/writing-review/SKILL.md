@@ -20,6 +20,8 @@ Read `rationale.json` at the repository root. It names:
 - `roles`, which document is the open list, the agent instructions, the patterns and
   values documents, and where working material and explanations live, and in
   `documents_map` the file whose table says which document answers which question;
+- `open_items`, whose `mode` is `tracker` when the open items are kept in an issue
+  tracker rather than in the open list;
 - `subtree`, whose `dir` is where br-rationale sits in the project, usually
   `rationale`.
 
@@ -34,9 +36,21 @@ Review what the person named: files, a commit, or a commit message. If they name
 nothing, review the Markdown files changed in the working tree and the index
 (`git diff --name-only HEAD -- '*.md'`), and say which files that was.
 
-Only documents a person reads are in scope: the files `documents` matches, and
-commit messages. Instructions to a model, such as skills and command prompts, are out
-of scope.
+Only documents a person reads are in scope: the files `documents` matches, commit
+messages, and in tracker mode, open items. Instructions to a model, such as skills and
+command prompts, are out of scope.
+
+In tracker mode, an open item is reviewed from a file in a directory made for the run,
+with `d="$(mktemp -d)"`:
+
+- An item in the tracker, named by its ID: save it with
+  `rationale/bin/rationale items read <id> > "$d/item-<id>.md"`, and review that file.
+- A drafted item not yet created: save the draft as `$d/draft.md`, holding
+  `# <title>`, a blank line, and the body, and review it before anybody runs
+  `rationale/bin/rationale items create`. A created item is visible to the whole team,
+  so the review comes first.
+
+The title is the item's opening sentence, under W-50.
 
 ## 3. Read the rules
 
@@ -56,7 +70,9 @@ rationale/bin/rationale check
 ```
 
 The first runs the word, mark and structure checks on the named files even when
-they are exempt, and the second runs every check on the whole project. Report their
+they are exempt, and the second runs every check on the whole project. For an open
+item saved in `$d`, run `rationale/bin/rationale items check "$d/item-<id>.md"` in
+place of `review`. Report their
 output under its own heading, as check results, and do not report those problems
 again as findings. Each rule index marks each rule checked or judgment; the checked
 rules are the checks' job, and every judgment rule is this review's.
@@ -117,7 +133,8 @@ Write the findings to a temporary file as a JSON array:
 ```
 
 `file` is relative to the repository root. For a commit message, save the message
-to a temporary file and give its absolute path.
+to a temporary file and give its absolute path, and for an open item saved in `$d`,
+give that file's absolute path.
 
 Then run:
 
