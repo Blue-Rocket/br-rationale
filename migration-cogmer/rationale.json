@@ -5,7 +5,6 @@
   "rule_check_files": [
     "cmd/cogmer/structure_test.go"
   ],
-  "test_package": "./cmd/cogmer",
   "documents": [
     "*.md",
     "docs/*.md",
@@ -47,6 +46,8 @@
       "name": "behavior registry",
       "cite": "\\bB\\d{2}\\b",
       "document": "docs/relied-on-behaviors.md",
+      "ids_file": "docs/relied-on-behaviors.md",
+      "ids_pattern": "(?m)^#+ (B\\d{2}): ",
       "heading": "^B\\d{2}: "
     }
   ],

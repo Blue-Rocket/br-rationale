@@ -2,7 +2,6 @@
   "guide": "../../writing.md",
   "rules_files": ["docs/writing.md"],
   "rule_check_files": ["checks/reliance_test.go.txt"],
-  "test_package": "./cmd/acme",
   "documents": ["*.md", "docs/*.md", "docs/decisions/*.md", "docs/work/*.md"],
   "citation_sources": ["*.md", "docs/*.md", "docs/decisions/*.md", "docs/work/*.md", "checks/**/*.txt"],
   "roles": {

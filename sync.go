@@ -7,6 +7,7 @@ import (
 	"fmt"
 	"os"
 	"path/filepath"
+	"runtime"
 	"sort"
 	"strings"
 )
@@ -96,7 +97,7 @@ func treeHash(dir string) ([]byte, error) {
 				return nil, err
 			}
 			mode := "100644"
-			if info.Mode()&0o100 != 0 {
+			if executable(runtime.GOOS, info.Mode(), data) {
 				mode = "100755"
 			}
 			items = append(items, item{mode, e.Name(), e.Name(), object("blob", data)})
@@ -116,6 +117,17 @@ func treeHash(dir string) ([]byte, error) {
 	return object("tree", b.Bytes()), nil
 }
 
+// executable reports whether git holds a file as executable. Windows keeps no
+// executable bit, and Git for Windows checks a file out without one, so there a
+// file is taken as executable when it starts with "#!", as every executable file in
+// br-rationale does and no other file does.
+func executable(goos string, mode os.FileMode, data []byte) bool {
+	if goos == "windows" {
+		return bytes.HasPrefix(data, []byte("#!"))
+	}
+	return mode&0o100 != 0
+}
+
 func object(kind string, data []byte) []byte {
 	h := sha1.New()
 	fmt.Fprintf(h, "%s %d\x00", kind, len(data))
@@ -131,7 +143,7 @@ func (c *Checker) SyncProblems() ([]string, error) {
 	}
 	src, err := c.read(s.Record)
 	if err != nil {
-		return []string{fmt.Sprintf("%s is missing; after git subtree add or pull, run %s/scripts/record-sync.sh", s.Record, s.Dir)}, nil
+		return []string{fmt.Sprintf("%s is missing; after git subtree add or pull, run %s/bin/rationale record-sync", s.Record, s.Dir)}, nil
 	}
 	rec, err := ReadSyncRecord(string(src))
 	if err != nil {
@@ -142,7 +154,7 @@ func (c *Checker) SyncProblems() ([]string, error) {
 		return nil, err
 	}
 	if got != rec.Tree {
-		return []string{fmt.Sprintf("%s/ is not the tree of br-rationale %s, which %s records: it was edited here. Send the edit back with git subtree push and record the commit it makes with %s/scripts/record-sync.sh, or undo it", s.Dir, rec.Commit[:12], s.Record, s.Dir)}, nil
+		return []string{fmt.Sprintf("%s/ is not the tree of br-rationale %s, which %s records: it was edited here. Send the edit back with git subtree push and record the commit it makes with %s/bin/rationale record-sync, or undo it", s.Dir, rec.Commit[:12], s.Record, s.Dir)}, nil
 	}
 	return nil, nil
 }

@@ -5,7 +5,7 @@ the people working on the project and for the AI agents working with them. It ho
 the rules for how each kind of document is written and where each fact belongs, the
 form of a decision record with its reasons and the alternatives it rejected, and the
 tools that check the wording, the structure, the citations and the decisions. A
-project takes it in as a git subtree and configures it with one file.
+project in any language takes it in as a git subtree and configures it with one file.
 
 It is not yet published, and no project has taken it in yet. It is licensed under the
 Apache License 2.0, in `LICENSE`.
@@ -15,8 +15,9 @@ Apache License 2.0, in `LICENSE`.
 - `writing.md`, the rules for every document, each with an ID, and a template for each
   kind of item: a decision, an item in the open list, a pattern, a value, an
   explanation and a commit message.
-- A Go package that checks the rules a program can decide, called from one of the
-  project's tests.
+- The `rationale` command, which checks the rules a program can decide, run through
+  the launcher `bin/rationale`. A Go project can call the same checks from its tests
+  as a Go package instead.
 - Three Claude Code skills: `writing-review` reviews a document against the rules no
   program can decide, `decisions` finds the decisions that govern an area, and
   `decision-consistency` reads changed decisions against the others before a push.
@@ -38,29 +39,12 @@ Add the subtree at `rationale/`, from the project's root:
 git subtree add --prefix=rationale <br-rationale repository> main --squash
 ```
 
-The package is its own Go module, `github.com/Blue-Rocket/br-rationale`, so the
-project's `go.mod` points at the subtree:
+Write `rationale.json` at the project's root (see "Configuration"), and run the
+checks once to see where the project stands:
 
+```sh
+rationale/bin/rationale check
 ```
-require github.com/Blue-Rocket/br-rationale v0.0.0
-replace github.com/Blue-Rocket/br-rationale => ./rationale
-```
-
-`go test ./...` in the project does not run the package's own tests, because the
-subtree is a separate module. They run in br-rationale.
-
-Write `rationale.json` at the project's root (see "Configuration"), and a test that
-calls the package, in the package `test_package` names:
-
-```go
-func TestRationale(t *testing.T)         { rationale.CheckTree(t, "../..") }
-func TestRationaleReview(t *testing.T)   { rationale.ReviewDocuments(t, "../..") }
-func TestRationaleFindings(t *testing.T) { rationale.VerifyFindings(t, "../..") }
-```
-
-The root is relative to the test's package directory. The skills run these three tests
-by name. A project whose registry is held in code passes its IDs as an option, such as
-`rationale.RegistryIDs("behavior registry", ids)`.
 
 Link each skill into the project's skills directory, so that Claude Code finds it:
 
@@ -81,9 +65,86 @@ Add the push hook to `.claude/settings.json`, merging `hooks/settings.json` into
 settings the project has. Import the agent's working rules in `CLAUDE.md`, with a line
 that holds only `@rationale/agent.md`.
 
-Last, with `subtree` set in `rationale.json`, run `rationale/scripts/record-sync.sh`.
-It writes `rationale.sync`, which names the br-rationale commit the subtree holds and
-that commit's tree. Commit it with the rest.
+Last, with `subtree` set in `rationale.json`, run
+`rationale/bin/rationale record-sync`. It writes `rationale.sync`, which names the
+br-rationale commit the subtree holds and that commit's tree. Commit it with the
+rest.
+
+## Running the checks
+
+`rationale/bin/rationale check` runs every check on the project, prints each problem
+on a line of its own, most as `<file>:<line>: <problem> (<rule>)`, under a line
+naming the check that found it, and exits with status 1 when it finds one, so it can
+gate whatever the project already runs. `rationale check citations decisions` runs
+only the checks named, and `-short` leaves out the sync check, so that an edit to the
+subtree can be committed before it is sent back (see "Updating, and sending changes
+back"). Run it from anywhere in the project: it reads `rationale.json` from the
+nearest directory at or above the current one.
+
+In a Go project's tests, either run the command:
+
+```go
+func TestRationale(t *testing.T) {
+	out, err := exec.Command("../../rationale/bin/rationale", "check").CombinedOutput()
+	if err != nil {
+		t.Fatalf("%s", out)
+	}
+}
+```
+
+or call the package, as "The Go package" describes. In a Node project, add it to the
+test script in `package.json`:
+
+```json
+"scripts": {
+  "test": "rationale/bin/rationale check && node --test"
+}
+```
+
+In a Makefile:
+
+```make
+check-docs:
+	rationale/bin/rationale check
+```
+
+As a git pre-commit hook, in `.git/hooks/pre-commit`, made executable:
+
+```sh
+#!/bin/sh
+exec rationale/bin/rationale check -short
+```
+
+In CI, run `rationale/bin/rationale check` as a step of its own. The launcher keeps the
+build it downloads in its cache directory, so a CI system that keeps
+`~/.cache/br-rationale` between runs downloads each version once.
+
+## The launcher
+
+`bin/rationale` is a POSIX shell script that needs only `sh`, `curl` or `wget`, and
+`sha256sum` or `shasum`. It reads the version from `VERSION`, picks the build for the
+machine (Linux or macOS on amd64 or arm64, or Windows on amd64), and looks for it in
+`${XDG_CACHE_HOME:-~/.cache}/br-rationale/<version>/`. When the build is not there,
+it downloads `rationale_<version>_<os>_<arch>`, with `.exe` on Windows, from the
+GitHub release `v<version>` at the address in `release-url.txt`. It checks the
+download's SHA-256 against the line for that build in `checksums.txt`, deletes it on
+a mismatch, and keeps it only when the two agree. It checks the cached build again
+before every run, and removes and refuses a build whose hash has changed, so that the
+next run downloads it again. The build runs only when its hash is the one that
+`checksums.txt` gives, and that file is committed in the project.
+
+On Windows, run the launcher under Git Bash, which Git for Windows installs with
+`sh`, `curl` and `sha256sum`. `.gitattributes` keeps the subtree's line endings as
+committed, so the script runs and the sync check hashes each file as git holds it.
+
+The launcher does not build from source when the download fails, even where Go is
+installed. A build from source is not a build `checksums.txt` names, so running it
+would run something the project never checked, and it would hide a failed download on
+one machine that every other machine would meet. A Go project that wants no download
+calls the package from its tests.
+
+Run as the Claude Code hook, the launcher lets the push through when it cannot obtain
+a build that matches, as the hook does for anything it cannot work out.
 
 ## Configuration
 
@@ -96,15 +157,14 @@ number of directories.
 |---|---|
 | `guide` | br-rationale's `writing.md`; by default `writing.md` in the subtree |
 | `rules_files` | the project's own rules files, layered on the guide |
-| `rule_check_files` | the project's own checks, whose Go string literals cite the rules they report |
-| `test_package` | the Go package whose tests call br-rationale, such as `./cmd/app` |
+| `rule_check_files` | the project's own checks, whose double-quoted strings cite the rules they report |
 | `documents` | globs of the documents a person reads, which the word and structure checks read |
 | `citation_sources` | globs of every file whose citations are checked, code included |
 | `roles` | `open`, `work`, `explanations`, `patterns`, `values`, `agent`, a list of files loaded into every agent session, and `documents_map`, the file that holds the documents map |
 | `decisions` | the project's decision log: `prefix` such as `D-`, `dir`, and `areas`, the areas file |
 | `external_decisions` | other repositories' logs this one cites: `cite_as` such as `public D-`, `prefix`, `root` (that repository's checkout), `dir`, and `optional` |
 | `spec` | `path`, the project's specification, whose numbered headings a § citation names; the rules on a specification, W-10 and W-80 to W-86, apply only when it is set |
-| `registries` | lists of IDs that documents cite: `name`, `cite` (a regular expression), `ids_file` and `ids_pattern` to read the IDs, and `document` and `heading` for a generated document |
+| `registries` | lists of IDs that documents cite: `name`, `cite` (a regular expression), `ids_file` and `ids_pattern`, whose last group matches an ID, to read the IDs, and `document` and `heading` for a generated document |
 | `commit_citations` | whether each `<commit>:<path>` is checked against git |
 | `words` | `banned` and `required` patterns, each with `message`, `rule` and optional `documents` |
 | `exempt` | `never` (a document and the reason), `not_yet_rewritten`, `citations` and `spelling` |
@@ -116,9 +176,8 @@ A minimal configuration for a project with a decision log and an open list:
 ```json
 {
   "rules_files": ["docs/writing.md"],
-  "test_package": "./cmd/app",
   "documents": ["*.md", "docs/*.md", "docs/decisions/*.md", "docs/work/*.md"],
-  "citation_sources": ["*.md", "docs/*.md", "docs/decisions/*.md", "cmd/**/*.go"],
+  "citation_sources": ["*.md", "docs/*.md", "docs/decisions/*.md", "src/**/*"],
   "roles": {"open": "docs/open.md", "work": "docs/work", "agent": ["CLAUDE.md"], "documents_map": "CLAUDE.md"},
   "decisions": {"prefix": "D-", "dir": "docs/decisions", "areas": "docs/decisions/areas.md"},
   "commit_citations": true,
@@ -132,7 +191,7 @@ A project whose decisions cite another repository's decisions names that reposit
 checkout, and writes each such citation with the set's name, such as "public D-054":
 
 ```json
-"decisions": {"prefix": "H-", "dir": "docs/decisions"},
+"decisions": {"prefix": "P-", "dir": "docs/decisions"},
 "external_decisions": [
   {"cite_as": "public D-", "prefix": "D-", "root": "../app", "dir": "docs/decisions"}
 ]
@@ -198,46 +257,101 @@ each project with:
 
 ```sh
 git subtree pull --prefix=rationale <br-rationale repository> main --squash
-rationale/scripts/record-sync.sh
+rationale/bin/rationale record-sync
 ```
+
+A pull that moves `VERSION` moves the project to that release's build, which the
+launcher downloads on its next run. The build for each version is cached apart, so
+two projects on different versions each run their own.
 
 A change made in a project's subtree is sent back with:
 
 ```sh
 git subtree push --prefix=rationale <br-rationale repository> <branch>
-rationale/scripts/record-sync.sh "$(git subtree split --prefix=rationale)"
+rationale/bin/rationale record-sync "$(git subtree split --prefix=rationale)"
 ```
 
-The edit has to be committed before `git subtree push` can send it, and the sync check
-skips under `go test -short`, so a project that gates commits on the short suite can
-commit the edit, push it back, record the new commit, and then pass the whole suite.
+The edit has to be committed before `git subtree push` can send it, and
+`rationale check -short` leaves out the sync check, so a project that gates commits on
+it can commit the edit, push it back, record the new commit, and then pass the whole
+check. A change to the command's source reaches the project's launcher only in a
+release, since the launcher runs the build `VERSION` names.
 
 ## The sync check
 
-`CheckSync` compares the subtree directory on disk with `rationale.sync`. It hashes
-the directory as git hashes a tree, and fails when the hash is not the recorded tree,
-which is what an edit made in the project and not yet sent back looks like. It needs
-neither git nor br-rationale's history at test time. `record-sync.sh` takes the tree
-from the commit, refuses a subtree with uncommitted changes, and, when br-rationale's
-commit is in the repository, refuses a record whose commit holds a different tree.
+The sync check compares the subtree directory on disk with `rationale.sync`. It
+hashes the directory as git hashes a tree, and fails when the hash is not the recorded
+tree, which is what an edit made in the project and not yet sent back looks like. It
+needs neither git nor br-rationale's history when it runs. `rationale record-sync`
+takes the tree from the commit, refuses a subtree with uncommitted changes, and, when
+br-rationale's commit is in the repository, refuses a record whose commit holds a
+different tree.
 
-## The package
+## The Go package
 
-The package is `rationale`, at the module's root. A project's test calls the testing
-functions with its root:
+A Go project can call the checks from its tests instead of running the command. The
+package is `rationale`, at the module's root, in its own Go module,
+`github.com/Blue-Rocket/br-rationale`, so the project's `go.mod` points at the
+subtree:
 
-- `CheckTree(t, root, opts...)` runs every check below as a subtest.
+```
+require github.com/Blue-Rocket/br-rationale v0.0.0
+replace github.com/Blue-Rocket/br-rationale => ./rationale
+```
+
+`go test ./...` in the project does not run the package's own tests, because the
+subtree is a separate module. They run in br-rationale.
+
+A project's test calls the testing functions with its root, relative to the test's
+package directory:
+
+```go
+func TestRationale(t *testing.T) { rationale.CheckTree(t, "../..") }
+```
+
+- `CheckTree(t, root, opts...)` runs every check as a subtest.
 - `CheckWriting`, `CheckCitations`, `CheckDecisions`, `CheckRuleIndex`,
-  `CheckExplanations` and `CheckSync` run one check each.
+  `CheckExplanations` and `CheckSync` run one check each. `CheckSync` skips under
+  `go test -short`.
 - `ReviewDocuments(t, root, opts...)` runs the word and structure checks on the
-  documents `WRITING_REVIEW` names, whether or not they are exempt, and skips when it
-  is unset.
-- `VerifyFindings(t, root)` keeps each finding in the file `WRITING_FINDINGS` names
-  whose quote is in its document, writes them to that path with `.verified` appended,
-  and fails listing those it dropped.
+  documents `WRITING_REVIEW` names, as `rationale review` does, and skips when it is
+  unset.
+- `VerifyFindings(t, root)` does what `rationale verify-findings` does for the file
+  `WRITING_FINDINGS` names, and skips when it is unset.
 
-The same checks are methods of a `Checker`, made by `New(root, opts...)`, which return
-problems as strings for a program that is not a test: `WritingProblems`,
-`DocumentProblems`, `AllCitationProblems`, `AllDecisionProblems`, `RuleIndexProblems`,
-`ExplanationProblems` and `SyncProblems`. `writing.md`, under
-"Enforcement", says what each check reads and reports.
+A project whose registry is held in Go code passes its IDs as an option to each
+function that takes `opts`, such as
+`rationale.RegistryIDs("behavior registry", ids)`. The command cannot read code, so a
+project that also runs the command or the skills names a file that lists the IDs in
+`ids_file` and `ids_pattern`, such as a document generated from the code.
+
+The same checks are methods of a `Checker`, made by `New(root, opts...)`, for a
+program that is not a test: `Run(name)` runs one check by the name the command gives
+it, `Review` and `VerifyFindingsFile` are what `review` and `verify-findings` run,
+and `WritingProblems`, `DocumentProblems`, `AllCitationProblems`,
+`AllDecisionProblems`, `RuleIndexProblems`, `ExplanationProblems` and `SyncProblems`
+return each check's problems as strings. `writing.md`, under "Enforcement", says what
+each check reads and reports.
+
+## Making a release
+
+A release is two steps, in this order, from br-rationale's repository:
+
+1. Run `scripts/release.sh <version>` on a clean tree. It builds the command for the
+   five targets with `CGO_ENABLED=0` and `-trimpath` into `dist/`, which git ignores,
+   writes `checksums.txt` from the bytes it just built, and writes the version to
+   `VERSION`. Commit those two files, and push the commit to `main`.
+2. Run `scripts/publish.sh` on that commit. It checks `dist/` against the commit's
+   `checksums.txt`, creates the GitHub release `v<version>` at the commit, uploads the
+   builds, and downloads them back to check them again.
+
+Never edit `checksums.txt` by hand. It is the only thing that authorizes the launcher
+to run a downloaded build, and a hash typed rather than computed authorizes something
+nobody has seen. A test fails when `VERSION` and `checksums.txt` name different
+versions. Publishing builds that `release.sh` did not make for that commit is refused,
+because they do not match its hashes, and that is the correct failure. A release that
+was published is never replaced: a rebuild takes the next version.
+
+The builds leave out the machine's paths and the repository's state, so the same
+commit built with the Go version `checksums.txt` names gives the same bytes, and
+anyone can rebuild a release and compare.

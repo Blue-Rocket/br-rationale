@@ -720,6 +720,25 @@ func TestThisRepositoryFollowsItsRules(t *testing.T) {
 	CheckTree(t, ".")
 }
 
-// The writing-review skill's tools, for br-rationale's own documents.
-func TestRationaleReview(t *testing.T)   { ReviewDocuments(t, ".") }
-func TestRationaleFindings(t *testing.T) { VerifyFindings(t, ".") }
+// On Windows a checkout keeps no executable bit, so a file is taken as
+// executable by its "#!", and the sync check still hashes the launcher as git
+// holds it.
+func TestExecutableFollowsTheBitOrOnWindowsTheShebang(t *testing.T) {
+	cases := []struct {
+		goos string
+		mode os.FileMode
+		data string
+		want bool
+	}{
+		{"linux", 0o755, "#!/bin/sh\n", true},
+		{"linux", 0o644, "#!/bin/sh\n", false},
+		{"darwin", 0o755, "# Writing\n", true},
+		{"windows", 0o666, "#!/bin/sh\n", true},
+		{"windows", 0o666, "# Writing\n", false},
+	}
+	for _, tc := range cases {
+		if got := executable(tc.goos, tc.mode, []byte(tc.data)); got != tc.want {
+			t.Errorf("executable(%s, %v, %q) = %v", tc.goos, tc.mode, tc.data, got)
+		}
+	}
+}

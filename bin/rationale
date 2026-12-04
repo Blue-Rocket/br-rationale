@@ -1,0 +1,114 @@
+#!/bin/sh
+# Runs the rationale command for this machine: the release build that VERSION, beside
+# this directory, names. It downloads the build once into a cache outside the project,
+# checks it against checksums.txt, and checks it again before every run, so that a build
+# whose SHA-256 is not the one committed there never runs. It needs only sh, curl or
+# wget, and sha256sum or shasum. On Windows it runs under Git Bash.
+#
+#   rationale/bin/rationale <command> [arguments]
+#
+# The cache is ${XDG_CACHE_HOME:-$HOME/.cache}/br-rationale/<version>/.
+#
+# RATIONALE_RELEASE_URL replaces the address in release-url.txt, so that a test of this
+# script can serve the builds from a local directory. A project never sets it, and the
+# builds it serves are checked against checksums.txt like any other.
+#
+# Run as the Claude Code hook ("hook ..."), it fails open: when it cannot obtain a
+# build that matches, it lets the tool call through, as the hook does for anything it
+# cannot work out.
+set -u -f
+
+hook=
+[ "${1:-}" = hook ] && hook=1
+
+fail() {
+  echo "rationale: $*" >&2
+  [ -n "$hook" ] && exit 0
+  exit 1
+}
+
+here=$(cd "$(dirname "$0")/.." && pwd) || fail "cannot find the directory that holds bin/rationale"
+
+version=
+read -r version < "$here/VERSION" 2>/dev/null
+[ -n "$version" ] || fail "$here/VERSION names no version"
+
+case "$(uname -s)" in
+  Linux) os=linux ;;
+  Darwin) os=darwin ;;
+  MINGW* | MSYS* | CYGWIN*) os=windows ;;
+  *) fail "there is no build for $(uname -s)" ;;
+esac
+case "$(uname -m)" in
+  x86_64 | amd64) arch=amd64 ;;
+  aarch64 | arm64) arch=arm64 ;;
+  *) fail "there is no build for $(uname -m)" ;;
+esac
+name="rationale_${version}_${os}_${arch}"
+[ "$os" = windows ] && name="$name.exe"
+
+# The hash checksums.txt gives the build. A line is "<sha256>  <name>"; a line starting
+# with # is a comment.
+want=
+while read -r sum file; do
+  case "$sum" in '#'* | '') continue ;; esac
+  if [ "$file" = "$name" ]; then
+    want=$sum
+    break
+  fi
+done < "$here/checksums.txt"
+[ -n "$want" ] || fail "checksums.txt names no build $name; there is no release build for this machine"
+
+sha256() {
+  if command -v sha256sum > /dev/null 2>&1; then
+    set -- $(sha256sum "$1") || return 1
+  elif command -v shasum > /dev/null 2>&1; then
+    set -- $(shasum -a 256 "$1") || return 1
+  else
+    return 1
+  fi
+  echo "$1"
+}
+command -v sha256sum > /dev/null 2>&1 || command -v shasum > /dev/null 2>&1 ||
+  fail "found neither sha256sum nor shasum, so a build cannot be checked"
+
+dir="${XDG_CACHE_HOME:-$HOME/.cache}/br-rationale/$version"
+bin="$dir/$name"
+
+if [ ! -f "$bin" ]; then
+  base=${RATIONALE_RELEASE_URL:-}
+  if [ -z "$base" ]; then
+    while read -r line; do
+      case "$line" in '#'* | '') continue ;; esac
+      base=$line
+      break
+    done < "$here/release-url.txt"
+  fi
+  [ -n "$base" ] || fail "release-url.txt names no address"
+  url="$base/v$version/$name"
+  mkdir -p "$dir" || fail "cannot make $dir"
+  tmp="$bin.download.$$"
+  trap 'rm -f "$tmp"' EXIT
+  trap 'exit 1' HUP INT TERM
+  if command -v curl > /dev/null 2>&1; then
+    curl -fsSL --retry 2 -o "$tmp" "$url" || fail "could not download $url"
+  elif command -v wget > /dev/null 2>&1; then
+    wget -q -O "$tmp" "$url" || fail "could not download $url"
+  else
+    fail "found neither curl nor wget, so the build cannot be downloaded"
+  fi
+  got=$(sha256 "$tmp") || fail "could not hash $tmp"
+  if [ "$got" != "$want" ]; then
+    rm -f "$tmp"
+    fail "refusing $url: its SHA-256 is $got, and checksums.txt says $want"
+  fi
+  chmod +x "$tmp" && mv -f "$tmp" "$bin" || fail "could not move the build into $dir"
+  trap - EXIT HUP INT TERM
+fi
+
+got=$(sha256 "$bin") || fail "could not hash $bin"
+if [ "$got" != "$want" ]; then
+  rm -f "$bin"
+  fail "refusing $bin: its SHA-256 is $got, and checksums.txt says $want; it has been removed, and the next run downloads it again"
+fi
+exec "$bin" "$@"

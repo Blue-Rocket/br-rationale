@@ -6,7 +6,8 @@ description: Review documents or a commit message in this repository against the
 # Writing review
 
 This review covers the writing rules that need a reader. The deterministic rules are
-enforced by tests, and this skill runs those tests rather than repeating their work. It
+enforced by the checks, and this skill runs those checks rather than repeating their
+work. It
 reports; it never edits the documents it reviews.
 
 ## 1. Read the configuration
@@ -19,9 +20,13 @@ Read `rationale.json` at the repository root. It names:
 - `roles`, which document is the open list, the agent instructions, the patterns and
   values documents, and where working material and explanations live, and in
   `documents_map` the file whose table says which document answers which question;
-- `test_package`, the Go package whose tests run the checks.
+- `subtree`, whose `dir` is where br-rationale sits in the project, usually
+  `rationale`.
 
-The commands below write `<test package>` for `test_package`.
+The commands below run the rationale command through the launcher in the subtree,
+`rationale/bin/rationale`; with another `subtree.dir`, put that directory in its
+place. Run them from the repository root. In br-rationale's own repository, which
+has no subtree, run `go run ./cmd/rationale` in its place.
 
 ## 2. Decide what to review
 
@@ -46,15 +51,15 @@ template for it, in the guide or the project's rules file.
 ## 4. Run the deterministic checks
 
 ```
-WRITING_REVIEW=<file>,<file> go test <test package> -run TestRationaleReview -count=1
-go test <test package> -run 'TestRationale$' -count=1
+rationale/bin/rationale review <file> <file>
+rationale/bin/rationale check
 ```
 
 The first runs the word, mark and structure checks on the named files even when
-they are exempt. Report its output under its own heading, as test results, and do
-not report those problems again as findings. Each rule index marks each rule
-checked or judgment; the checked rules are the tests' job, and every judgment
-rule is this review's.
+they are exempt, and the second runs every check on the whole project. Report their
+output under its own heading, as check results, and do not report those problems
+again as findings. Each rule index marks each rule checked or judgment; the checked
+rules are the checks' job, and every judgment rule is this review's.
 
 ## 5. Review
 
@@ -117,12 +122,12 @@ to a temporary file and give its absolute path.
 Then run:
 
 ```
-WRITING_FINDINGS=<path> go test <test package> -run TestRationaleFindings -count=1 -v
+rationale/bin/rationale verify-findings <path>
 ```
 
 It keeps each finding whose quote appears in its file, adds the line, and writes
-the result to `<path>.verified`. It fails, listing them, for any finding whose
-quote it could not find. Correct a dropped quote only by copying it again from the
+the result to `<path>.verified`. It exits with status 1, listing them, for any
+finding whose quote it could not find. Correct a dropped quote only by copying it again from the
 file. If the text is not there, the finding was about text that does not exist:
 discard it.
 
@@ -131,7 +136,7 @@ discard it.
 Report from `<path>.verified`, grouped by file and in line order. Give each finding
 its location as `file:line`, the quote, the rule's ID and sentence, the problem
 and any suggestion.
-Put the test results and any questions after the findings. Say how many findings
+Put the check results and any questions after the findings. Say how many findings
 were dropped in step 6, so the person knows the review's error rate.
 
 Apply nothing. The person decides what to change.

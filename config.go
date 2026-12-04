@@ -1,7 +1,8 @@
 // Package rationale checks a project's written reasoning against the rules in
 // writing.md: the words and marks it bans, the structure its templates set, the
 // citations it makes, and the form of its decision records. A project configures it
-// with rationale.json at its root and calls it from one of its own tests.
+// with rationale.json at its root, and runs the checks with the rationale command
+// or calls them from one of its own Go tests.
 package rationale
 
 import (
@@ -27,11 +28,8 @@ type Config struct {
 	// a rule index in the guide's form.
 	RulesFiles []string `json:"rules_files"`
 	// RuleCheckFiles are the project's own checks, relative to the root. A rule ID
-	// inside a Go string literal in one of them is a rule that check reports.
+	// inside a double-quoted string in one of them is a rule that check reports.
 	RuleCheckFiles []string `json:"rule_check_files"`
-	// TestPackage is the Go package whose test calls this package, such as
-	// "./cmd/app". The skills run its tests.
-	TestPackage string `json:"test_package"`
 
 	// Documents are globs of the documents a person reads, which the word and
 	// structure checks read. "**" matches any number of directories.

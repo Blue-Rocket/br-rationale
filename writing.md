@@ -545,16 +545,18 @@ observations, never instructions: what to do about them goes in the open list.
 
 ## Enforcement
 
-The checks are the Go package at the root of br-rationale. A project's test calls
-`rationale.CheckTree` with the project's root, which reads `rationale.json` there and
-runs each check below as a subtest. Each check is also a function of its own, such as
-`CheckCitations`, for a project that names its tests.
+The checks are the Go package at the root of br-rationale, which the `rationale`
+command runs. `rationale check` reads `rationale.json` at the project's root and runs
+each check below, and a project in any language runs it from its test command, its CI
+or a git hook. A Go project's test can call the package instead:
+`rationale.CheckTree` runs each check as a subtest, and a function for each check,
+such as `CheckCitations`, runs that check alone, for a project that names its tests.
 
-`CheckWriting` checks every document a person reads, which `documents` in
-`rationale.json` names as globs. It reports each word and mark listed above, with its
-line, except that working material is not checked for spelling, since it quotes
-earlier text, and nor is a document `exempt.spelling` names. The project's own banned
-and required words are checked the same way.
+The writing check, `CheckWriting`, checks every document a person reads, which
+`documents` in `rationale.json` names as globs. It reports each word and mark listed
+above, with its line, except that working material is not checked for spelling, since
+it quotes earlier text, and nor is a document `exempt.spelling` names. The project's
+own banned and required words are checked the same way.
 
 The check parses each document with `github.com/yuin/goldmark` and checks only the
 prose, because the rules govern prose and the documents quote code that breaks them:
@@ -574,19 +576,20 @@ Documents not yet rewritten are listed in `exempt.not_yet_rewritten` and exempt.
 check fails when a listed document passes, so that it comes off the list in the
 commit that rewrote it. A document that quotes every word it bans, such as a
 project's rules file, is listed in `exempt.never` with the reason. The word and
-structure checks skip the explanations directory. `CheckExplanations` checks only
-W-65 there, reading code spans as well as prose.
+structure checks skip the explanations directory. The explanations check,
+`CheckExplanations`, checks only W-65 there, reading code spans as well as prose.
 
-`CheckCitations` checks every citation in the files `citation_sources` names, except
-those `exempt.citations` lists. Each citation of the project's own decisions must have
-a file in the decision directory, and each citation into another repository's decisions
-a file in that repository's checkout, which `external_decisions` names. A citation
-written with another set's prefix and without its name is reported, since a reader
-cannot tell which log it means. Each § must name a numbered heading or numbered step
-in the specification, when `spec` names one (W-10), and each citation of a registry an
-entry in it, when `registries` names one. Each `<commit>:<path>` must be a file that commit
-holds, when `commit_citations` is set. No document is exempt by default. A decision
-that was withdrawn keeps its tombstone, so citations of it still resolve.
+The citations check, `CheckCitations`, checks every citation in the files
+`citation_sources` names, except those `exempt.citations` lists. Each citation of the
+project's own decisions must have a file in the decision directory, and each citation
+into another repository's decisions a file in that repository's checkout, which
+`external_decisions` names. A citation written with another set's prefix and without
+its name is reported, since a reader cannot tell which log it means. Each § must name
+a numbered heading or numbered step in the specification, when `spec` names one
+(W-10), and each citation of a registry an entry in it, when `registries` names one.
+Each `<commit>:<path>` must be a file that commit holds, when `commit_citations` is
+set. No document is exempt by default. A decision that was withdrawn keeps its
+tombstone, so citations of it still resolve.
 
 The structure check runs with the word check and on the same documents. Bold appears
 only as a template's field names, in decisions and working material, as the opening of
@@ -603,37 +606,38 @@ is checked, because a limit is met most cheaply by compressing, which is the fai
 W-17 describes. The header rule is not such a limit: what it asks for is removing the
 header.
 
-`CheckDecisions` checks every decision, reading the log as Markdown so that a field
-name inside code does not count as the field. It checks W-30, W-33, W-34 and W-41 on
-each, reading each area against the areas file; for W-41 it rejects a mention of the
-open list or the working-material directory, or a link to a ClickUp, GitHub issue,
-Jira or Linear task. Every tombstone, whatever its number, must hold only its status
-line. A withdrawn entry must name the decision that replaced it, and that decision
-must have a **Rejected.**. A moved entry must name a rules file, and a rule or a
-heading that this guide or the project's rules file holds. A removed entry must say
-that it was a plan, with W-53. It also checks that each decision file holds one
-decision, that its name carries that decision's number and a slug of its title, that
-no number appears twice, and that each row of the areas file says what its area
-covers.
+The decisions check, `CheckDecisions`, checks every decision, reading the log as
+Markdown so that a field name inside code does not count as the field. It checks
+W-30, W-33, W-34 and W-41 on each, reading each area against the areas file; for W-41
+it rejects a mention of the open list or the working-material directory, or a link to
+a ClickUp, GitHub issue, Jira or Linear task. Every tombstone, whatever its number,
+must hold only its status line. A withdrawn entry must name the decision that
+replaced it, and that decision must have a **Rejected.**. A moved entry must name a
+rules file, and a rule or a heading that this guide or the project's rules file
+holds. A removed entry must say that it was a plan, with W-53. It also checks that
+each decision file holds one decision, that its name carries that decision's number
+and a slug of its title, that no number appears twice, and that each row of the areas
+file says what its area covers.
 
-`CheckRuleIndex` checks that the rule indexes and the checks agree. Every rule in an
-index has a paragraph starting with its ID in the same file, and no ID is indexed
-twice across the files. Every rule marked checked is reported by some check: this
-package's, one `rationale.json` gives an ID, or one in the files `rule_check_files`
-names, which cite the ID inside a Go string literal. Every ID a check reports is in
-an index and marked checked.
+The rules check, `CheckRuleIndex`, checks that the rule indexes and the checks agree.
+Every rule in an index has a paragraph starting with its ID in the same file, and no
+ID is indexed twice across the files. Every rule marked checked is reported by some
+check: this package's, one `rationale.json` gives an ID, or one in the files
+`rule_check_files` names, which cite the ID inside a double-quoted string, as Go and
+most other languages write one. Every ID a check reports is in an index and marked
+checked.
 
-`CheckSync` checks that the subtree holds the br-rationale commit it was last synced to,
-as the README describes.
+The sync check, `CheckSync`, checks that the subtree holds the br-rationale commit it
+was last synced to, as the README describes.
 
 The rules no test can decide are reviewed by the `writing-review` skill, which a
-person or an agent runs. Run it on a document before taking it off the exemption list,
-and on a change to a document before committing it. It runs the checks above on the
-named documents whether or not they are exempt, reviews the rest, and reports findings
-without changing anything. It reads this guide and the project's rules file in full
-each time and restates none of their rules. Every finding quotes the text it is about,
-and `VerifyFindings` drops any finding whose quote is not in the file, because a
-model's review can name text that does not exist. The review is not part of the test
-suite, because it would need the network and a model, cost money on every run, and
-give different results from run to run. Its judgment is not reproducible, and nothing
-runs it unless somebody asks.
+person or an agent runs. Run it on a document before taking it off the exemption
+list, and on a change to a document before committing it. It runs the checks above on
+the named documents whether or not they are exempt, reviews the rest, and reports
+findings without changing anything. It reads this guide and the project's rules file
+in full each time and restates none of their rules. Every finding quotes the text it
+is about, and `rationale verify-findings` drops any finding whose quote is not in the
+file, because a model's review can name text that does not exist. The review is not
+part of the test suite, because it would need the network and a model, cost money on
+every run, and give different results from run to run. Its judgment is not
+reproducible, and nothing runs it unless somebody asks.

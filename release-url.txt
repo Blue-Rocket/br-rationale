@@ -1,0 +1,4 @@
+# The address the launcher, bin/rationale, downloads release builds from, as
+# <this address>/v<version>/<build>. scripts/publish.sh publishes to the
+# repository it names.
+https://github.com/Blue-Rocket/br-rationale/releases/download

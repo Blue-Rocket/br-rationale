@@ -30,16 +30,6 @@ func TestCitationsNameThingsThatExist(t *testing.T) {
 	rationale.CheckCitations(t, "../..", rationaleOptions()...)
 }
 
-// TestRationaleReview and TestRationaleFindings are the writing-review skill's
-// tools, which skip unless WRITING_REVIEW or WRITING_FINDINGS is set.
-func TestRationaleReview(t *testing.T) {
-	rationale.ReviewDocuments(t, "../..", rationaleOptions()...)
-}
-
-func TestRationaleFindings(t *testing.T) {
-	rationale.VerifyFindings(t, "../..")
-}
-
 // readDecisionLog returns every decision as one Markdown document.
 func readDecisionLog(t *testing.T) string {
 	t.Helper()

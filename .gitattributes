@@ -1,0 +1,3 @@
+# The launcher is a shell script and the sync check hashes every file as git holds
+# it, so a checkout keeps the line endings committed, on Windows too.
+* text=auto eol=lf

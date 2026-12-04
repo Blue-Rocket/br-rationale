@@ -96,22 +96,23 @@ configures for the specification and the behavior registry.
 | `readDecisionLog`, used by `decisions_test.go` | `rationale_test.go`, through the package |
 | `TestCitationsNameThingsThatExist`, which `CLAUDE.md` names | `rationale_test.go`, calling `CheckCitations` |
 | `.claude/skills/{writing-review,decisions,decision-consistency}` | links to `rationale/skills/` |
-| `.claude/hooks/decisions-before-push.sh` | `rationale/hooks/decisions-before-push.sh`, which reads the log's directory from `rationale.json` |
+| `.claude/hooks/decisions-before-push.sh` | `rationale/bin/rationale hook pre-push`, which reads the log's directory from `rationale.json` |
 | the "How we work" items in `CLAUDE.md` that hold for any project | `rationale/agent.md`, imported with `@rationale/agent.md`; the cogmer items stay |
 | the "Where a thing gets written down" table | stays in `CLAUDE.md`, the only copy, which `roles.documents_map` in `rationale.json` names |
 | `docs/values.md`, `docs/patterns.md`, `docs/decisions/areas.md`, `docs/decisions/README.md` | stay in cogmer |
 
 ## Steps
 
-1. `git subtree add --prefix=rationale <br-rationale> main --squash`, then
-   `rationale/scripts/record-sync.sh`.
+1. `git subtree add --prefix=rationale <br-rationale> main --squash`.
 2. Add the `require` and `replace` lines for `github.com/Blue-Rocket/br-rationale` to
    `go.mod`.
 3. Put `migration-cogmer/rationale.json` at the root, `writing.md` at
    `docs/writing.md`, and the two test files in `cmd/cogmer/`, and delete the five
-   test files above.
+   test files above. Then run `rationale/bin/rationale record-sync`, which needs the
+   `subtree` that `rationale.json` names, and commit `rationale.sync`.
 4. Replace the three skill directories with links, and point `.claude/settings.json`'s
-   `PreToolUse` hook at `rationale/hooks/decisions-before-push.sh`.
+   `PreToolUse` hook at `rationale/bin/rationale hook pre-push`, as
+   `rationale/hooks/settings.json` does.
 5. Replace the general "How we work" items in `CLAUDE.md` with `@rationale/agent.md`,
    and keep the cogmer items: the gated commit through `scripts/test-and-record.sh`,
    the words for people (W-01a), the number of participants, and "local-first".

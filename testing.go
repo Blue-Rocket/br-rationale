@@ -1,9 +1,7 @@
 package rationale
 
 import (
-	"encoding/json"
 	"os"
-	"path/filepath"
 	"strings"
 	"testing"
 	"unicode"
@@ -34,145 +32,98 @@ func report(t testing.TB, problems []string, err error) {
 // CheckTree runs every check as a subtest: writing, citations, decisions, rules,
 // explanations and sync.
 func CheckTree(t *testing.T, root string, opts ...Option) {
-	t.Run("writing", func(t *testing.T) { CheckWriting(t, root, opts...) })
-	t.Run("citations", func(t *testing.T) { CheckCitations(t, root, opts...) })
-	t.Run("decisions", func(t *testing.T) { CheckDecisions(t, root, opts...) })
-	t.Run("rules", func(t *testing.T) { CheckRuleIndex(t, root, opts...) })
-	t.Run("explanations", func(t *testing.T) { CheckExplanations(t, root, opts...) })
-	t.Run("sync", func(t *testing.T) { CheckSync(t, root, opts...) })
+	for _, name := range Checks {
+		t.Run(name, func(t *testing.T) { runCheck(t, root, name, opts) })
+	}
 }
 
-// CheckWriting checks the words, marks and structure of every document.
-func CheckWriting(t testing.TB, root string, opts ...Option) {
+// runCheck runs the check named name, logging its notes and reporting each
+// problem. The sync check skips under -short, so that an edit to the subtree can
+// be committed and then sent back before the whole suite runs.
+func runCheck(t testing.TB, root, name string, opts []Option) {
 	t.Helper()
-	p, err := load(t, root, opts).WritingProblems()
-	report(t, p, err)
-}
-
-// CheckCitations checks that every citation names something that exists.
-func CheckCitations(t testing.TB, root string, opts ...Option) {
-	t.Helper()
-	p, notes, err := load(t, root, opts).AllCitationProblems()
+	if name == "sync" && testing.Short() {
+		t.Skip("the sync check runs only in the whole suite")
+	}
+	p, notes, err := load(t, root, opts).Run(name)
 	for _, n := range notes {
 		t.Log(n)
 	}
 	report(t, p, err)
 }
 
+// CheckWriting checks the words, marks and structure of every document.
+func CheckWriting(t testing.TB, root string, opts ...Option) {
+	t.Helper()
+	runCheck(t, root, "writing", opts)
+}
+
+// CheckCitations checks that every citation names something that exists.
+func CheckCitations(t testing.TB, root string, opts ...Option) {
+	t.Helper()
+	runCheck(t, root, "citations", opts)
+}
+
 // CheckDecisions checks every decision against the template, and each file's name.
 func CheckDecisions(t testing.TB, root string, opts ...Option) {
 	t.Helper()
-	p, err := load(t, root, opts).AllDecisionProblems()
-	report(t, p, err)
+	runCheck(t, root, "decisions", opts)
 }
 
 // CheckRuleIndex checks that the rule indexes and the checks agree.
 func CheckRuleIndex(t testing.TB, root string, opts ...Option) {
 	t.Helper()
-	p, err := load(t, root, opts).RuleIndexProblems()
-	report(t, p, err)
+	runCheck(t, root, "rules", opts)
 }
 
 // CheckExplanations checks that no explanation cites anything.
 func CheckExplanations(t testing.TB, root string, opts ...Option) {
 	t.Helper()
-	p, err := load(t, root, opts).ExplanationProblems()
-	report(t, p, err)
+	runCheck(t, root, "explanations", opts)
 }
 
 // CheckSync checks that the subtree directory is the tree of the br-rationale
-// commit the record names. It skips under -short, so that an edit to the subtree
-// can be committed and then sent back before the whole suite runs.
+// commit the record names. It skips under -short.
 func CheckSync(t testing.TB, root string, opts ...Option) {
 	t.Helper()
-	if testing.Short() {
-		t.Skip("the sync check runs only in the whole suite")
-	}
-	p, err := load(t, root, opts).SyncProblems()
-	report(t, p, err)
+	runCheck(t, root, "sync", opts)
 }
 
 // ReviewDocuments runs every word and structure check on the documents named in
 // WRITING_REVIEW, a comma-separated list relative to the root, whether or not
-// they are exempt, so that a document can be checked while it is rewritten. It
-// skips when WRITING_REVIEW is unset.
+// they are exempt. It skips when WRITING_REVIEW is unset. The rationale command's
+// review does the same for the documents it is given.
 func ReviewDocuments(t testing.TB, root string, opts ...Option) {
 	t.Helper()
 	docs := os.Getenv("WRITING_REVIEW")
 	if docs == "" {
 		t.Skip("set WRITING_REVIEW to a comma-separated list of documents")
 	}
-	c := load(t, root, opts)
+	var names []string
 	for _, doc := range strings.Split(docs, ",") {
-		doc = strings.TrimSpace(doc)
-		src, err := c.read(doc)
-		if err != nil {
-			t.Fatal(err)
-		}
-		for _, p := range c.DocumentProblems(doc, src) {
-			t.Errorf("%s:%s", doc, p)
-		}
+		names = append(names, strings.TrimSpace(doc))
 	}
+	p, err := load(t, root, opts).Review(names)
+	report(t, p, err)
 }
 
-// A Finding is one problem a review reports. Quote is copied from the document's
-// source, so that it can be checked.
-type Finding struct {
-	File       string `json:"file"`
-	Quote      string `json:"quote"`
-	Rule       string `json:"rule"`
-	Problem    string `json:"problem"`
-	Suggestion string `json:"suggestion,omitempty"`
-	Line       int    `json:"line,omitempty"`
-}
-
-// VerifyFindings reads the findings in the JSON file WRITING_FINDINGS names and
-// keeps only those whose quote appears in the named file, adding its line. It
-// writes the kept findings to the same path with ".verified" appended, and fails
-// listing every finding it dropped. A file is named from the root, or by an
-// absolute path for a commit message saved elsewhere. It skips when
-// WRITING_FINDINGS is unset.
+// VerifyFindings runs VerifyFindingsFile on the JSON file WRITING_FINDINGS names,
+// and fails listing every finding it dropped. It skips when WRITING_FINDINGS is
+// unset. The rationale command's verify-findings does the same.
 func VerifyFindings(t testing.TB, root string) {
 	t.Helper()
 	path := os.Getenv("WRITING_FINDINGS")
 	if path == "" {
 		t.Skip("set WRITING_FINDINGS to a JSON file of review findings")
 	}
-	data, err := os.ReadFile(path)
+	kept, dropped, err := VerifyFindingsFile(root, path)
 	if err != nil {
 		t.Fatal(err)
 	}
-	var findings []Finding
-	if err := json.Unmarshal(data, &findings); err != nil {
-		t.Fatalf("%s is not a JSON array of findings: %v", path, err)
+	for _, d := range dropped {
+		t.Error(d)
 	}
-	var kept []Finding
-	for _, f := range findings {
-		name := f.File
-		if !filepath.IsAbs(name) {
-			name = filepath.Join(root, name)
-		}
-		src, err := os.ReadFile(name)
-		if err != nil {
-			t.Errorf("dropped: %s does not exist (quote %q)", f.File, f.Quote)
-			continue
-		}
-		line := QuoteLine(string(src), f.Quote)
-		if line == 0 {
-			t.Errorf("dropped: %s does not contain %q", f.File, f.Quote)
-			continue
-		}
-		f.Line = line
-		kept = append(kept, f)
-	}
-	out, err := json.MarshalIndent(kept, "", "  ")
-	if err != nil {
-		t.Fatal(err)
-	}
-	if err := os.WriteFile(path+".verified", out, 0o644); err != nil {
-		t.Fatal(err)
-	}
-	t.Logf("kept %d of %d findings in %s.verified", len(kept), len(findings), path)
+	t.Logf("kept %d of %d findings in %s.verified", len(kept), len(kept)+len(dropped), path)
 }
 
 // QuoteLine returns the line of src on which quote starts, or 0 if src does not
