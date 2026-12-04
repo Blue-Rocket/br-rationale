@@ -38,7 +38,7 @@ subtree is in place, and "cogmer" means cogmer's `docs/writing.md`.
 | W-22 | a judgment word carries a marker | br-rationale | none |
 | W-23 | none of the other listed words | br-rationale | none |
 | W-24 | no status decoration | br-rationale | none |
-| W-25 | each fact in one document | br-rationale | the table it points to is the documents map in `rationale.json` |
+| W-25 | each fact in one document | br-rationale | the table it points to is the documents map, in the file `roles.documents_map` names |
 | W-26 | a file loaded every session holds what no check covers | br-rationale | "a test or a behavior check" is "a test" |
 | W-27 | a present defect only in the open list | br-rationale | "the specification" is "a specification" |
 | W-28 | the log holds only decisions | br-rationale | the guide is "this guide or the project's rules file" |
@@ -79,7 +79,6 @@ subtree is in place, and "cogmer" means cogmer's `docs/writing.md`.
 | W-86 | the specification names no field | cogmer | none |
 | W-90 | the form of a commit message | br-rationale | none |
 | W-91 | a commit that records evidence | br-rationale | `docs/open.md` is "the open list" |
-| W-100 | the documents map is kept in one place | br-rationale | new: the map moves into `rationale.json`, and `CLAUDE.md` shows it as the table the check renders, unchanged |
 
 The sections without an ID move the same way. "The reader", "Where a thing is written",
 the decision template with its paragraph on "not built", and "Enforcement" are in
@@ -98,7 +97,7 @@ behavior registry.
 | `.claude/skills/{writing-review,decisions,decision-consistency}` | links to `rationale/skills/` |
 | `.claude/hooks/decisions-before-push.sh` | `rationale/hooks/decisions-before-push.sh`, which reads the log's directory from `rationale.json` |
 | the "How we work" items in `CLAUDE.md` that hold for any project | `rationale/agent.md`, imported with `@rationale/agent.md`; the cogmer items stay |
-| the "Where a thing gets written down" table | `documents_map` in `rationale.json`; `CLAUDE.md` keeps the table, and the check compares them |
+| the "Where a thing gets written down" table | stays in `CLAUDE.md`, the only copy, which `roles.documents_map` in `rationale.json` names |
 | `docs/values.md`, `docs/patterns.md`, `docs/decisions/areas.md`, `docs/decisions/README.md` | stay in cogmer |
 
 ## Steps

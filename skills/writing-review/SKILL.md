@@ -17,8 +17,8 @@ Read `rationale.json` at the repository root. It names:
   `rules_files`, the project's own rules layered on it;
 - `documents`, the globs of the documents a person reads;
 - `roles`, which document is the open list, the agent instructions, the patterns and
-  values documents, and where working material and explanations live;
-- `documents_map`, which document answers which question;
+  values documents, and where working material and explanations live, and in
+  `documents_map` the file whose table says which document answers which question;
 - `test_package`, the Go package whose tests run the checks.
 
 The commands below write `<test package>` for `test_package`.
@@ -76,7 +76,7 @@ line numbers and quotations the same way, against the version the document says 
 describes.
 
 Check that each fact sits in the document whose question it answers, as the
-documents map says (W-25).
+documents map's table says (W-25).
 
 ### Length
 

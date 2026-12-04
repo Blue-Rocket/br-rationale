@@ -32,14 +32,13 @@ func report(t testing.TB, problems []string, err error) {
 }
 
 // CheckTree runs every check as a subtest: writing, citations, decisions, rules,
-// explanations, map and sync.
+// explanations and sync.
 func CheckTree(t *testing.T, root string, opts ...Option) {
 	t.Run("writing", func(t *testing.T) { CheckWriting(t, root, opts...) })
 	t.Run("citations", func(t *testing.T) { CheckCitations(t, root, opts...) })
 	t.Run("decisions", func(t *testing.T) { CheckDecisions(t, root, opts...) })
 	t.Run("rules", func(t *testing.T) { CheckRuleIndex(t, root, opts...) })
 	t.Run("explanations", func(t *testing.T) { CheckExplanations(t, root, opts...) })
-	t.Run("map", func(t *testing.T) { CheckDocumentsMap(t, root, opts...) })
 	t.Run("sync", func(t *testing.T) { CheckSync(t, root, opts...) })
 }
 
@@ -78,13 +77,6 @@ func CheckRuleIndex(t testing.TB, root string, opts ...Option) {
 func CheckExplanations(t testing.TB, root string, opts ...Option) {
 	t.Helper()
 	p, err := load(t, root, opts).ExplanationProblems()
-	report(t, p, err)
-}
-
-// CheckDocumentsMap checks that the agent instructions show the documents map.
-func CheckDocumentsMap(t testing.TB, root string, opts ...Option) {
-	t.Helper()
-	p, err := load(t, root, opts).MapProblems()
 	report(t, p, err)
 }
 

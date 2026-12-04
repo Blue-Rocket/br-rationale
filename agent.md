@@ -11,7 +11,8 @@
   follow them. They are br-rationale's `writing.md` and the project's rules file, which
   `rationale.json` names, and they hold a template for each kind of item.
 - **Put each fact in the document the documents map names for its question.**
-  Putting an answer in the wrong document is how documents rot.
+  Putting an answer in the wrong document is how documents rot. The map is the table
+  in the file that `roles.documents_map` in `rationale.json` names.
 - **Read the code before characterizing it.** A search result shows the line that
   mentions something, not what the function does, so read the function.
 - **Check `git log` before concluding something was removed.** `git log -S` across

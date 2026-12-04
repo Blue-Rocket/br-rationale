@@ -3,7 +3,6 @@ package rationale
 import (
 	"fmt"
 	"path/filepath"
-	"strings"
 )
 
 // The checks over a whole project. Each returns its problems as the strings a test
@@ -152,31 +151,4 @@ func (c *Checker) ExplanationProblems() ([]string, error) {
 		}
 	}
 	return problems, nil
-}
-
-// DocumentsTable renders the documents map as the Markdown table the agent
-// instructions show.
-func (c *Checker) DocumentsTable() string {
-	var b strings.Builder
-	b.WriteString("| document | answers |\n|---|---|\n")
-	for _, r := range c.Cfg.Map {
-		fmt.Fprintf(&b, "| %s | %s |\n", r.Document, r.Answers)
-	}
-	return b.String()
-}
-
-// MapProblems checks that the file the configuration names shows the documents
-// map as rendered from the configuration (W-100).
-func (c *Checker) MapProblems() ([]string, error) {
-	if c.Cfg.MapIn == "" {
-		return nil, nil
-	}
-	src, err := c.read(c.Cfg.MapIn)
-	if err != nil {
-		return nil, err
-	}
-	if !strings.Contains(string(src), c.DocumentsTable()) {
-		return []string{fmt.Sprintf("%s does not show the documents map in %s; change the map only there, and show it as this table (W-100):\n%s", c.Cfg.MapIn, ConfigFile, c.DocumentsTable())}, nil
-	}
-	return nil, nil
 }

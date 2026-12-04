@@ -39,18 +39,14 @@ type Config struct {
 	// CitationSources are globs of every file whose citations are checked.
 	CitationSources []string `json:"citation_sources"`
 
-	Roles     Roles          `json:"roles"`
-	Decisions *DecisionSet   `json:"decisions"`
-	External  []ExternalSet  `json:"external_decisions"`
-	Spec      *Spec          `json:"spec"`
-	Registry  []Registry     `json:"registries"`
-	Commits   bool           `json:"commit_citations"`
-	Words     Words          `json:"words"`
-	Exempt    Exempt         `json:"exempt"`
-	Map       []DocumentRole `json:"documents_map"`
-	// MapIn is the file, usually the agent instructions file, that shows the
-	// documents map as a table rendered from Map.
-	MapIn string `json:"documents_map_in"`
+	Roles     Roles         `json:"roles"`
+	Decisions *DecisionSet  `json:"decisions"`
+	External  []ExternalSet `json:"external_decisions"`
+	Spec      *Spec         `json:"spec"`
+	Registry  []Registry    `json:"registries"`
+	Commits   bool          `json:"commit_citations"`
+	Words     Words         `json:"words"`
+	Exempt    Exempt        `json:"exempt"`
 	// ProjectNames are the names a pattern may not use (W-56), matched without
 	// regard to case.
 	ProjectNames []string `json:"project_names"`
@@ -65,6 +61,9 @@ type Roles struct {
 	Patterns     string   `json:"patterns"`     // the patterns document
 	Values       string   `json:"values"`       // the values document
 	Agent        []string `json:"agent"`        // files loaded into every agent session
+	// DocumentsMap is the file that holds the documents map, the table of each
+	// document and the question it answers: usually the agent instructions file.
+	DocumentsMap string `json:"documents_map"`
 }
 
 // DecisionSet is the project's own decision log.
@@ -154,13 +153,6 @@ type Exempt struct {
 	// Spelling are globs of documents not checked for British spelling, beyond
 	// working material, which never is.
 	Spelling []string `json:"spelling"`
-}
-
-// DocumentRole is one row of the documents map: a document and the question it
-// answers.
-type DocumentRole struct {
-	Document string `json:"document"`
-	Answers  string `json:"answers"`
 }
 
 // Subtree is where br-rationale sits in the project, and the file that records

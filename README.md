@@ -26,8 +26,9 @@ decided by the maintainer; until then no license is granted.
   `CLAUDE.md` to import.
 
 A project keeps what is its own: its values, the patterns it has selected, its
-specification, its decisions, and a rules file for the documents only it has, such as
-a specification or a registry of what it relies on in other software.
+specification, its decisions, its documents map, and a rules file for the documents
+only it has, such as a specification or a registry of what it relies on in other
+software.
 
 ## Taking it in
 
@@ -99,7 +100,7 @@ number of directories.
 | `test_package` | the Go package whose tests call br-rationale, such as `./cmd/app` |
 | `documents` | globs of the documents a person reads, which the word and structure checks read |
 | `citation_sources` | globs of every file whose citations are checked, code included |
-| `roles` | `open`, `work`, `explanations`, `patterns`, `values`, and `agent`, a list of files loaded into every agent session |
+| `roles` | `open`, `work`, `explanations`, `patterns`, `values`, `agent`, a list of files loaded into every agent session, and `documents_map`, the file that holds the documents map |
 | `decisions` | the project's decision log: `prefix` such as `D-`, `dir`, and `areas`, the areas file |
 | `external_decisions` | other repositories' logs this one cites: `cite_as` such as `public D-`, `prefix`, `root` (that repository's checkout), `dir`, and `optional` |
 | `spec` | a specification whose numbered headings a § citation names: `path`, and in `rules` the IDs of the project's rules for its citations, dates and decisions |
@@ -107,8 +108,6 @@ number of directories.
 | `commit_citations` | whether each `<commit>:<path>` is checked against git |
 | `words` | `banned` and `required` patterns, each with `message`, `rule` and optional `documents` |
 | `exempt` | `never` (a document and the reason), `not_yet_rewritten`, `citations` and `spelling` |
-| `documents_map` | rows of `document` and `answers`: which document answers which question |
-| `documents_map_in` | the file that shows the documents map as a table, usually `CLAUDE.md` |
 | `project_names` | the names a pattern may not use |
 | `subtree` | `dir`, where the subtree is, and `record`, the sync record |
 
@@ -120,7 +119,7 @@ A minimal configuration for a project with a decision log and an open list:
   "test_package": "./cmd/app",
   "documents": ["*.md", "docs/*.md", "docs/decisions/*.md", "docs/work/*.md"],
   "citation_sources": ["*.md", "docs/*.md", "docs/decisions/*.md", "cmd/**/*.go"],
-  "roles": {"open": "docs/open.md", "work": "docs/work", "agent": ["CLAUDE.md"]},
+  "roles": {"open": "docs/open.md", "work": "docs/work", "agent": ["CLAUDE.md"], "documents_map": "CLAUDE.md"},
   "decisions": {"prefix": "D-", "dir": "docs/decisions", "areas": "docs/decisions/areas.md"},
   "commit_citations": true,
   "exempt": {"never": {"docs/writing.md": "it quotes every word and mark it bans"}},
@@ -145,8 +144,8 @@ An ID names one rule within a project, across `writing.md` and the project's rul
 file, and is never renumbered, because documents and commits cite it. The rule index
 check fails when two files index one ID.
 
-- A rule for every project lives in `writing.md`. A new one takes the next number
-  from W-100.
+- A rule for every project lives in `writing.md`. W-100 is retired and names no rule,
+  so a new one takes the next number from W-101.
 - A rule for the documents only one project has lives in that project's rules file. A
   rule that was project-specific when the rules were split out of that project keeps
   its number below W-100, and `writing.md` never gives that number to another rule. A
@@ -158,6 +157,22 @@ check fails when two files index one ID.
 A decision moved into the rules names the file that holds it in its tombstone, and the
 check resolves the rule or heading it names in the guide and the project's rules files
 together.
+
+## The documents map
+
+The documents map is the table of each document and the question it answers. A
+project writes it once, in its agent instructions, and `roles.documents_map` in
+`rationale.json` names that file. The agent instructions are loaded into every
+session, so an agent has the table before it writes without opening another file. A
+person edits it as Markdown, and when `citation_sources` includes the file, the
+citation check resolves each decision, section, registry entry and commit the table
+cites. No check compares the table with anything; the `writing-review` skill reads it
+to judge W-25.
+
+Writing the map as JSON in `rationale.json` alone would leave the agent instructions
+without it, so an agent would have to open the configuration before writing, and the
+citations in its rows would not be checked. Writing it in both places would need a
+check that the two agree, and an edit to either would have to be made twice.
 
 ## Updating, and sending changes back
 
@@ -196,7 +211,7 @@ functions with its root:
 
 - `CheckTree(t, root, opts...)` runs every check below as a subtest.
 - `CheckWriting`, `CheckCitations`, `CheckDecisions`, `CheckRuleIndex`,
-  `CheckExplanations`, `CheckDocumentsMap` and `CheckSync` run one check each.
+  `CheckExplanations` and `CheckSync` run one check each.
 - `ReviewDocuments(t, root, opts...)` runs the word and structure checks on the
   documents `WRITING_REVIEW` names, whether or not they are exempt, and skips when it
   is unset.
@@ -207,5 +222,5 @@ functions with its root:
 The same checks are methods of a `Checker`, made by `New(root, opts...)`, which return
 problems as strings for a program that is not a test: `WritingProblems`,
 `DocumentProblems`, `AllCitationProblems`, `AllDecisionProblems`, `RuleIndexProblems`,
-`ExplanationProblems`, `MapProblems` and `SyncProblems`. `writing.md`, under
+`ExplanationProblems` and `SyncProblems`. `writing.md`, under
 "Enforcement", says what each check reads and reports.

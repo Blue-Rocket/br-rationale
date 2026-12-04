@@ -530,7 +530,6 @@ func TestTreeChecksFailOnABrokenFixture(t *testing.T) {
 		{"a rule checked by nothing", "docs/writing.md", "| W-500 |", "| W-501 |", (*Checker).RuleIndexProblems, "docs/writing.md indexes W-501 but has no paragraph starting \"W-501.\""},
 		{"a rule indexed twice", "docs/writing.md", "| W-01a |", "| W-09 |", (*Checker).RuleIndexProblems, "../../writing.md and docs/writing.md both index W-09"},
 		{"an explanation", "docs/explanations/startup.md", "", "\nAs D-001 decides.\n", (*Checker).ExplanationProblems, "docs/explanations/startup.md:7: D-001: an explanation cites nothing; say what the cited entry holds instead (W-65)"},
-		{"the documents map", "CLAUDE.md", "| `docs/open.md` | actions not yet taken |", "| `docs/open.md` | what is next |", (*Checker).MapProblems, "CLAUDE.md does not show the documents map in rationale.json"},
 	}
 	for _, tc := range cases {
 		root := copyFixture(t, "cogmerlike")

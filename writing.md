@@ -13,9 +13,10 @@ in the same form as this guide, with an index of its own. `rationale.json` names
 and every check and skill reads it with this guide, so an ID names one rule within a
 project. IDs here are grouped by section, with gaps, and are never renumbered. A
 number below W-100 that this index does not list is never given to a new rule here,
-because a project's rules file may hold it. A new rule here takes the next number
-from W-100. A project's new rule takes a number from W-500, or, where it narrows one
-rule here for that project, the ID of that rule with a letter, such as W-01a.
+because a project's rules file may hold it. W-100 is retired and names no rule. A new
+rule here takes the next number from W-101. A project's new rule takes a number from
+W-500, or, where it narrows one rule here for that project, the ID of that rule with a
+letter, such as W-01a.
 
 The paths below are the defaults. `rationale.json` can name others, and the checks
 read the paths it names.
@@ -76,7 +77,6 @@ read the paths it names.
 | W-65 | an explanation cites nothing | checked |
 | W-90 | the form of a commit message | judgment |
 | W-91 | a commit that records evidence says how it was run | judgment |
-| W-100 | the documents map is kept in one place | checked |
 
 ## The reader
 
@@ -214,16 +214,12 @@ the project's rule that bans it.
 
 ## Where a thing is written
 
-The documents map in `rationale.json` names each document and the question it
-answers.
+The documents map is a table that names each document and the question it answers.
+It is written once, in the file that `roles.documents_map` in `rationale.json` names,
+which is usually the agent instructions, so that an agent reads it before it writes.
 
 W-25. Write each fact in the one document whose question it answers, and nowhere
 else.
-
-W-100. The documents map is written once, in `rationale.json`, where the skills and
-the checks read it. The agent instructions show it as the table the package renders
-from it, and a check fails when the two differ. The agent instructions are loaded into
-every session, so the table there is the one an agent reads before it writes.
 
 W-26. A file loaded into every session, such as `CLAUDE.md`, holds only what no check
 covers: a prohibition, a judgment, a residual risk. Where a test covers a fact, the
@@ -571,8 +567,7 @@ package's, one `rationale.json` gives an ID, or one in the files `rule_check_fil
 names, which cite the ID inside a Go string literal. Every ID a check reports is in
 an index and marked checked.
 
-`CheckDocumentsMap` checks W-100 in the file `documents_map_in` names. `CheckSync`
-checks that the subtree holds the br-rationale commit it was last synced to, as the
+`CheckSync` checks that the subtree holds the br-rationale commit it was last synced to, as the
 README describes.
 
 The rules no test can decide are reviewed by the `writing-review` skill, which a

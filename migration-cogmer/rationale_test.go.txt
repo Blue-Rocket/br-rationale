@@ -19,7 +19,7 @@ func rationaleOptions() []rationale.Option {
 }
 
 // TestRationale runs every check: words, structure, citations, decisions, the
-// rule indexes, explanations, the documents map and the subtree's sync.
+// rule indexes, explanations and the subtree's sync.
 func TestRationale(t *testing.T) {
 	rationale.CheckTree(t, "../..", rationaleOptions()...)
 }
