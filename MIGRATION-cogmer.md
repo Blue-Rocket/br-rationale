@@ -111,9 +111,13 @@ older decisions.
    `docs/writing.md`, and the two test files in `cmd/cogmer/`, and delete the five
    test files above. Then run `rationale/bin/rationale record-sync`, which needs the
    `subtree` that `rationale.json` names, and commit `rationale.sync`.
-4. Replace the three skill directories with links, and point `.claude/settings.json`'s
-   `PreToolUse` hook at `rationale/bin/rationale hook pre-push`, as
-   `rationale/hooks/settings.json` does.
+4. Replace the three skill directories with links, add a link for
+   `rationale/skills/values-review`, and point `.claude/settings.json`'s `PreToolUse`
+   hook at `rationale/bin/rationale hook pre-push`, as `rationale/hooks/settings.json`
+   does. `rationale.json` names `docs/values.md` in `roles.values`, so the hook then
+   stops every push that sends a commit until `values-review` has run for the commit
+   at its head. Run the skill once with the argument "existing decisions", and give
+   its findings to the person.
 5. Replace the general "How we work" items in `CLAUDE.md` with `@rationale/agent.md`,
    and keep the cogmer items: the gated commit through `scripts/test-and-record.sh`,
    the words for people (W-01a), the number of participants, and "local-first".

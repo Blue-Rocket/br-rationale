@@ -31,7 +31,8 @@ const usage = `usage: rationale <command> [arguments]
                                 write them to <path>.verified
   record-sync [<commit>]        record the br-rationale commit the subtree holds
   hook pre-push                 the Claude Code PreToolUse hook on Bash that
-                                asks for decision-consistency before a push
+                                asks for decision-consistency and
+                                values-review before a push
   version                       print the version
 
 Every command but version reads rationale.json from the nearest directory at or

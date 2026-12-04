@@ -96,12 +96,15 @@ func recordSync(args []string, stdout, stderr io.Writer) int {
 	return 0
 }
 
-// hookPrePush is a Claude Code PreToolUse hook on Bash. Before a git push that
-// sends added or changed decisions, it denies the call and asks for the
-// decision-consistency skill, unless that check has run for the commit being
-// pushed. It reads the decision directory and prefix from rationale.json at the
-// project's root. It fails open: anything it cannot work out lets the push
-// through, and it writes nothing unless it denies.
+// hookPrePush is a Claude Code PreToolUse hook on Bash. Before a git push, it
+// denies the call and asks for each review the push still needs: the
+// decision-consistency skill when the push sends added or changed decisions, and
+// the values-review skill for any push that sends a commit, when the project
+// names a values file. A review has run for the commit being pushed when its
+// marker, a file named for that commit under its own directory in the git
+// directory, exists. It reads the decision log and the values file from
+// rationale.json at the project's root. It fails open: anything it cannot work
+// out lets the push through, and it writes nothing unless it denies.
 func hookPrePush(stdin io.Reader, stdout io.Writer) {
 	var in struct {
 		ToolInput struct {
@@ -120,41 +123,52 @@ func hookPrePush(stdin io.Reader, stdout io.Writer) {
 		return
 	}
 	cfg, err := rationale.Load(root)
-	if err != nil || cfg.Decisions == nil {
+	if err != nil {
+		return
+	}
+	values := ""
+	if cfg.Roles.Values != "" {
+		if _, err := os.Stat(filepath.Join(root, filepath.FromSlash(cfg.Roles.Values))); err == nil {
+			values = cfg.Roles.Values
+		}
+	}
+	if cfg.Decisions == nil && values == "" {
 		return
 	}
 	gitDir, err := git(root, "rev-parse", "--absolute-git-dir")
 	if err != nil {
 		return
 	}
-	dir := strings.TrimSuffix(cfg.Decisions.Dir, "/")
-	base, err := git(root, "rev-parse", "--abbrev-ref", "--symbolic-full-name", "@{upstream}")
-	if err != nil || base == "" {
-		base = "origin/main"
-	}
-	out, err := git(root, "diff", "--name-only", "--diff-filter=AMR", base+"..HEAD", "--", dir+"/")
-	if err != nil {
-		return
-	}
-	var changed []string
-	for _, f := range strings.Split(out, "\n") {
-		if strings.HasPrefix(f, dir+"/"+cfg.Decisions.Prefix) {
-			changed = append(changed, f)
-		}
-	}
-	if len(changed) == 0 {
-		return
-	}
 	head, err := git(root, "rev-parse", "HEAD")
 	if err != nil {
 		return
 	}
-	if _, err := os.Stat(filepath.Join(gitDir, "decision-consistency", head)); err == nil {
+	base, err := git(root, "rev-parse", "--abbrev-ref", "--symbolic-full-name", "@{upstream}")
+	if err != nil || base == "" {
+		base = "origin/main"
+	}
+	ran := func(review string) bool {
+		_, err := os.Stat(filepath.Join(gitDir, review, head))
+		return err == nil
+	}
+	var asks []string
+	if cfg.Decisions != nil && !ran("decision-consistency") {
+		if changed := changedDecisions(root, base, cfg.Decisions); len(changed) > 0 {
+			asks = append(asks, "This push changes decisions that have not been checked against the other active decisions: "+
+				strings.Join(changed, " ")+". Run the decision-consistency skill on them.")
+		}
+	}
+	if values != "" && !ran("values-review") {
+		if n, err := git(root, "rev-list", "--count", base+"..HEAD"); err == nil && n != "0" {
+			asks = append(asks, "This push has not been reviewed against the project's values in "+values+
+				". Run the values-review skill on it.")
+		}
+	}
+	if len(asks) == 0 {
 		return
 	}
-	reason := "This push changes decisions that have not been checked against the other active decisions: " +
-		strings.Join(changed, " ") +
-		". Run the decision-consistency skill on them, which runs in a subagent and records that it ran, report its findings to the user, and push again only if the user still wants to."
+	reason := strings.Join(asks, " ") +
+		" Each skill runs in a subagent and records that it ran. Report the findings to the user, and push again only if the user still wants to."
 	var deny struct {
 		HookSpecificOutput struct {
 			HookEventName            string `json:"hookEventName"`
@@ -166,4 +180,21 @@ func hookPrePush(stdin io.Reader, stdout io.Writer) {
 	deny.HookSpecificOutput.PermissionDecision = "deny"
 	deny.HookSpecificOutput.PermissionDecisionReason = reason
 	json.NewEncoder(stdout).Encode(deny)
+}
+
+// changedDecisions lists the decision files the commits after base add or change,
+// and nothing when git cannot say.
+func changedDecisions(root, base string, d *rationale.DecisionSet) []string {
+	dir := strings.TrimSuffix(d.Dir, "/")
+	out, err := git(root, "diff", "--name-only", "--diff-filter=AMR", base+"..HEAD", "--", dir+"/")
+	if err != nil {
+		return nil
+	}
+	var changed []string
+	for _, f := range strings.Split(out, "\n") {
+		if strings.HasPrefix(f, dir+"/"+d.Prefix) {
+			changed = append(changed, f)
+		}
+	}
+	return changed
 }

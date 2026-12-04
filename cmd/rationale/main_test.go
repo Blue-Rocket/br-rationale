@@ -222,6 +222,104 @@ func TestHookDeniesAPushOfUncheckedDecisions(t *testing.T) {
 	}
 }
 
+// denial runs the hook with stdin, and returns the reason it gave for denying the
+// call, or "" when it let the call through.
+func denial(t *testing.T, stdin string) string {
+	t.Helper()
+	code, out, errOut := runIn(t, t.TempDir(), stdin, "hook", "pre-push")
+	if code != 0 || errOut != "" {
+		t.Fatalf("the hook exited %d: %s", code, errOut)
+	}
+	if out == "" {
+		return ""
+	}
+	var got struct {
+		HookSpecificOutput struct {
+			HookEventName, PermissionDecision, PermissionDecisionReason string
+		}
+	}
+	if err := json.Unmarshal([]byte(out), &got); err != nil {
+		t.Fatalf("the hook wrote %q: %v", out, err)
+	}
+	h := got.HookSpecificOutput
+	if h.HookEventName != "PreToolUse" || h.PermissionDecision != "deny" || h.PermissionDecisionReason == "" {
+		t.Fatalf("the hook wrote %s", out)
+	}
+	return h.PermissionDecisionReason
+}
+
+func TestHookAsksForAValuesReviewOfEveryPush(t *testing.T) {
+	needGit(t)
+	root := t.TempDir()
+	write(t, root, "rationale.json", `{"roles": {"values": "docs/values.md"}, "decisions": {"prefix": "D-", "dir": "docs/decisions"}}`)
+	write(t, root, "docs/values.md", "# Values\n\nA session is never worse for having it installed.\n")
+	write(t, root, "docs/decisions/D-001-a.md", "# D-001 — A\n")
+	gitT(t, root, "init", "-q", "-b", "main")
+	gitT(t, root, "add", "-A")
+	gitT(t, root, "commit", "-q", "-m", "first")
+	gitT(t, root, "update-ref", "refs/remotes/origin/main", "HEAD")
+	t.Setenv("CLAUDE_PROJECT_DIR", root)
+	push := `{"tool_name": "Bash", "tool_input": {"command": "git push origin main"}}`
+	marker := func(review string) {
+		t.Helper()
+		write(t, filepath.Join(root, ".git", review), gitT(t, root, "rev-parse", "HEAD"), "")
+	}
+
+	if r := denial(t, push); r != "" {
+		t.Errorf("with no commit to push, the hook denied: %s", r)
+	}
+
+	// A push that touches neither code nor decisions still needs the review.
+	write(t, root, "README.md", "# A\n")
+	gitT(t, root, "add", "-A")
+	gitT(t, root, "commit", "-q", "-m", "readme")
+	r := denial(t, push)
+	if !strings.Contains(r, "values-review") || !strings.Contains(r, "docs/values.md") || strings.Contains(r, "decision-consistency") {
+		t.Errorf("for a change to the README, the hook gave %q", r)
+	}
+	if r := denial(t, `{"tool_input": {"command": "git status"}}`); r != "" {
+		t.Errorf("for another command, the hook denied: %s", r)
+	}
+	marker("values-review")
+	if r := denial(t, push); r != "" {
+		t.Errorf("once the review had run, the hook denied: %s", r)
+	}
+
+	// A push that changes a decision needs both, and names both in one denial.
+	write(t, root, "docs/decisions/D-001-a.md", "# D-001 — A, changed\n")
+	gitT(t, root, "commit", "-q", "-am", "change")
+	r = denial(t, push)
+	if !strings.Contains(r, "values-review") || !strings.Contains(r, "decision-consistency") || !strings.Contains(r, "docs/decisions/D-001-a.md") {
+		t.Errorf("for a changed decision, the hook gave %q", r)
+	}
+	marker("decision-consistency")
+	if r = denial(t, push); !strings.Contains(r, "values-review") || strings.Contains(r, "decision-consistency") {
+		t.Errorf("once decision-consistency had run, the hook gave %q", r)
+	}
+	marker("values-review")
+	if r := denial(t, push); r != "" {
+		t.Errorf("once both had run, the hook denied: %s", r)
+	}
+
+	// A values file that rationale.json names and the project does not hold asks for
+	// nothing, as anything else the hook cannot work out does.
+	gitT(t, root, "rm", "-q", "docs/values.md")
+	gitT(t, root, "commit", "-q", "-m", "no values")
+	marker("decision-consistency")
+	if r := denial(t, push); r != "" {
+		t.Errorf("with the values file missing, the hook denied: %s", r)
+	}
+
+	// With no upstream and no origin/main, it lets the push through.
+	gitT(t, root, "update-ref", "-d", "refs/remotes/origin/main")
+	write(t, root, "docs/values.md", "# Values\n\nA session is never worse.\n")
+	gitT(t, root, "add", "-A")
+	gitT(t, root, "commit", "-q", "-m", "values again")
+	if r := denial(t, push); r != "" {
+		t.Errorf("with nothing to compare with, the hook denied: %s", r)
+	}
+}
+
 func TestRecordSyncRecordsTheSubtreesCommit(t *testing.T) {
 	needGit(t)
 	root := t.TempDir()

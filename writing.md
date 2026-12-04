@@ -578,7 +578,11 @@ this project. A value has no ID.
 
 W-59. Nothing cites a value or a pattern. No decision, specification section, open
 item or line of code refers to one: the agent instructions import both files, so
-every session reads them whole.
+every session reads them whole. The `values-review` skill quotes a value's words in
+its report, to say which value a change bears on. The report goes to a person and is
+not kept, so this rule does not govern it. An open item or decision written from one
+of its findings states the problem in that item's or decision's own words, and quotes
+no value.
 
 ### An explanation (`docs/explanations/`)
 

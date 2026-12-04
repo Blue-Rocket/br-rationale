@@ -18,11 +18,14 @@ Apache License 2.0, in `LICENSE`.
 - The `rationale` command, which checks the rules a program can decide, run through
   the launcher `bin/rationale`. A Go project can call the same checks from its tests
   as a Go package instead.
-- Three Claude Code skills: `writing-review` reviews a document against the rules no
-  program can decide, `decisions` finds the decisions that govern an area, and
-  `decision-consistency` reads changed decisions against the others before a push.
+- Four Claude Code skills: `writing-review` reviews a document against the rules no
+  program can decide, `decisions` finds the decisions that govern an area,
+  `decision-consistency` reads changed decisions against the others before a push, and
+  `values-review` reads a change against the project's values before a push.
 - A push hook that stops a push changing the decision log until
-  `decision-consistency` has run for that commit.
+  `decision-consistency` has run for that commit, and, in a project that names a
+  values file that exists, stops every push that sends a commit until `values-review`
+  has run for the commit at its head.
 - `agent.md`, the working rules an agent needs in every session, for the project's
   `CLAUDE.md` to import.
 
@@ -50,7 +53,7 @@ Link each skill into the project's skills directory, so that Claude Code finds i
 
 ```sh
 mkdir -p .claude/skills
-for s in writing-review decisions decision-consistency; do
+for s in writing-review decisions decision-consistency values-review; do
   ln -s ../../rationale/skills/$s .claude/skills/$s
 done
 ```
@@ -235,6 +238,36 @@ Writing the map as JSON in `rationale.json` alone would leave the agent instruct
 without it, so an agent would have to open the configuration before writing, and the
 citations in its rows would not be checked. Writing it in both places would need a
 check that the two agree, and an edit to either would have to be made twice.
+
+## Reviewing a change against the values
+
+The `values-review` skill reads each change beside the project's values file, which
+says what the project holds itself to, such as what it owes the people who use it.
+The agent instructions import the values file, so every session reads it, but reading
+the file does not show whether a change keeps the values, and no test can show it. The
+skill reads the code as well as the documents, because a value is most often broken in
+code: a new log line, a new destination for data, a slower or noisier path, a removed
+check, or a default that suits the maintainer more than the user.
+
+It runs in a subagent and edits nothing. For each value, it reports where the change
+keeps it, where the change may break it, and what the change gives up and for whose
+benefit, each at a `file:line` with the text quoted. A finding names a value by
+quoting its words, since a value has no ID. `rationale verify-findings` drops any
+finding whose quote is not in its file, as it does for `writing-review`.
+
+The push hook asks for it before every push that sends a commit, in a project whose
+`rationale.json` names a file in `roles.values` that exists. It asks for every push,
+not only one that changes code or decisions, because a value can be broken by any
+file, such as a README that promises users something, and telling which files bear on
+a value is the judgment the review exists to make. A review of a push that bears on no
+value is short, and says so. The skill records that it ran for the commit at the head
+of the push, in `values-review/<commit>` in the git directory, as
+`decision-consistency` does in `decision-consistency/<commit>`, and the hook lets
+that commit's push through.
+
+When a project starts using it, run it once with the argument "existing decisions".
+It then reads every decision whose status is "active" or "not built" against the
+values instead of a change, in batches of about 40, and records nothing for the hook.
 
 ## Sharing another project's patterns or values
 
