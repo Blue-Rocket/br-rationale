@@ -71,6 +71,24 @@ type DecisionSet struct {
 	// Areas is the file whose table lists the areas a decision may name. Without
 	// it, a decision must still name areas, but any area is accepted.
 	Areas string `json:"areas"`
+	// ExtraFields are fields the project's decisions may hold beyond the
+	// template's, which the project's rules file defines.
+	ExtraFields []ExtraField `json:"extra_fields"`
+}
+
+// ExtraField is a field a project adds to its decisions.
+type ExtraField struct {
+	// Name is the field's bold text, such as "Evidence.".
+	Name string `json:"name"`
+	// After is the template field it follows: "Decision.", "Rejected.",
+	// "Limits." or "Revisit when".
+	After string `json:"after"`
+	// SourcedList requires a list under the field, each item of which names a
+	// source, as a citation or a file, commit or URL does.
+	SourcedList bool `json:"sourced_list"`
+	// Rule is the ID of the project's rule that defines the field, which each
+	// problem with it cites.
+	Rule string `json:"rule"`
 }
 
 // ExternalSet is another repository's decision log that this project cites.
@@ -177,6 +195,13 @@ func Parse(data []byte) (*Config, error) {
 	}
 	if c.Decisions != nil && (c.Decisions.Prefix == "" || c.Decisions.Dir == "") {
 		return nil, fmt.Errorf("%s: decisions needs a prefix and a dir", ConfigFile)
+	}
+	if c.Decisions != nil {
+		for _, f := range c.Decisions.ExtraFields {
+			if f.Name == "" || isTemplateField(f.Name) || !isTemplateField(f.After) || f.After == "Date:" || !ruleID.MatchString(f.Rule) {
+				return nil, fmt.Errorf("%s: each extra decision field needs a name the template does not use, a template field after Decision. to follow, and the ID of the rule that defines it", ConfigFile)
+			}
+		}
 	}
 	for _, e := range c.External {
 		if e.CiteAs == "" || e.Prefix == "" || e.Root == "" || e.Dir == "" {

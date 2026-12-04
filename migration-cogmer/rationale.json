@@ -36,7 +36,15 @@
   "decisions": {
     "prefix": "D-",
     "dir": "docs/decisions",
-    "areas": "docs/decisions/areas.md"
+    "areas": "docs/decisions/areas.md",
+    "extra_fields": [
+      {
+        "name": "Support.",
+        "after": "Decision.",
+        "sourced_list": true,
+        "rule": "W-34"
+      }
+    ]
   },
   "spec": {
     "path": "Shared Claude Sessions.md"

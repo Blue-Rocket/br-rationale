@@ -13,7 +13,10 @@
     "agent": ["CLAUDE.md"],
     "documents_map": "CLAUDE.md"
   },
-  "decisions": {"prefix": "D-", "dir": "docs/decisions", "areas": "docs/decisions/areas.md"},
+  "decisions": {
+    "prefix": "D-", "dir": "docs/decisions", "areas": "docs/decisions/areas.md",
+    "extra_fields": [{"name": "Basis.", "after": "Decision.", "sourced_list": true, "rule": "W-501"}]
+  },
   "spec": {"path": "docs/spec.md"},
   "registries": [
     {

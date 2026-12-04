@@ -10,6 +10,7 @@ the two together, and an ID names one rule across both.
 | ID | rule | enforcement |
 |---|---|---|
 | W-01a | the words for the people involved in cogmer | judgment |
+| W-34 | an older decision's **Support.** lists facts, each with a source | checked |
 | W-70 | a behavior's `Title` is an observed fact | judgment |
 | W-71 | a behavior's `Reliance` starts with what breaks | checked |
 | W-72 | a behavior check's error says what changed | judgment |
@@ -27,6 +28,18 @@ what the model says". Never say "developer", since a user may not write code. Wh
 a user turn, say which is meant. Say "peer" for a user as cogmer knows them, identified by
 the user's key, and "machine" for one of a user's devices, which signs, listens and syncs
 for its user. Never say "peer" for a machine.
+
+## An older decision's Support list
+
+W-34. An older decision may have **Support.** after **Decision.**: a list of facts, each naming where the fact is kept, which is a
+decision, a section of the specification, an entry in the behavior registry, a file
+named in backticks, a commit, or a URL. A commit is cited as `<commit>` for its
+message, or as `<commit>:<path>` for a file as that commit holds it. If the only
+record of a fact would be the decision itself, commit it first, usually in a commit
+message under W-91, and cite that commit. A new decision has no **Support.**, and an
+older one keeps its list until somebody rewrites the entry to the template, which
+drops the list; the commit message says so, as W-39 asks of anything a rewrite
+removes.
 
 ## A behavior-registry entry (`cmd/cogmer/behaviors.go`)
 
@@ -62,8 +75,11 @@ that benefits the person).
 ## Enforcement in cogmer
 
 `rationale.json` names the specification, so the rules on a specification in
-`rationale/writing.md` apply to it, and their checks run. It names the behavior
-registry, whose IDs the test reads from `AllBehaviors`, so each BNN must be an entry,
+`rationale/writing.md` apply to it, and their checks run. It adds **Support.** to the
+decision template under `decisions.extra_fields`, so the decisions check accepts it
+after **Decision.** and reports each item with no source under W-34. It names the
+behavior registry, whose IDs the test reads from `AllBehaviors` and the command reads
+from `docs/relied-on-behaviors.md`, so each BNN must be an entry,
 and it exempts each registry heading in `docs/relied-on-behaviors.md` from the header
 rule. The files in `plugin/commands/` are instructions to the model and are not
 documents, so `documents` leaves them out, while their citations are checked.

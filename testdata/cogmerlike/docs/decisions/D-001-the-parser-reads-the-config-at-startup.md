@@ -5,7 +5,7 @@
 **Decision.** The parser reads the config once, at startup, as §1.1 (reading)
 requires. A request then never waits on the disk.
 
-**Support.**
+**Basis.**
 - The host reads stdout, B01 (the host reads stdout).
 
 **Rejected.**

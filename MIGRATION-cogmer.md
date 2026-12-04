@@ -43,15 +43,15 @@ subtree is in place, and "cogmer" means cogmer's `docs/writing.md`.
 | W-27 | a present defect only in the open list | br-rationale | "the specification" is "a specification" |
 | W-28 | the log holds only decisions | br-rationale | the guide is "this guide or the project's rules file" |
 | W-29 | a rule says what to do and why | br-rationale | "a maintainer" is "somebody" |
-| W-30 | a decision has its fields | br-rationale | none |
+| W-30 | a decision has its fields | br-rationale | its sentence allowing Support in an older entry moves to cogmer's W-34; a project's own fields are added by `decisions.extra_fields` |
 | W-31 | a decision's title states it | br-rationale | none |
 | W-32 | a decision describes the present | br-rationale | none |
 | W-33 | no history words | br-rationale | none |
-| W-34 | support items name a source | br-rationale | a § section and a behavior are "anything else `rationale.json` lets a document cite" |
+| W-34 | an older decision's Support lists facts, each with a source | cogmer | it also holds the allowance for Support that W-30 and W-39 gave and the template's paragraph on it; `rationale.json` adds the field under `decisions.extra_fields`, citing W-34 |
 | W-36 | Rejected names a likely alternative | br-rationale | "a maintainer" is "somebody" |
 | W-37 | a reversed decision becomes a tombstone | br-rationale | a moved tombstone names `<rules file>` for `docs/writing.md` |
 | W-38 | a partial change rewrites the earlier entry | br-rationale | none |
-| W-39 | a rewrite keeps every fact | br-rationale | none |
+| W-39 | a rewrite keeps every fact | br-rationale | its sentence on dropping Support in a rewrite moves to cogmer's W-34 |
 | W-40 | one decision per entry | br-rationale | none |
 | W-41 | a decision never points to open work | br-rationale | its last sentence, on the specification, joins W-83 |
 | W-42 | evidence is cited by its commit | br-rationale | "a behavior in `cmd/cogmer/behaviors.go`" is "recorded where the documents map says"; the map's row names `behaviors.go` |
@@ -85,7 +85,8 @@ The rules on a specification apply in br-rationale only to a project whose
 way. "The reader", "Where a thing is written", the decision template with its paragraph
 on "not built", and "Enforcement" are in br-rationale, in neutral words. cogmer's
 `docs/writing.md` keeps "Enforcement in cogmer", which says what `rationale.json`
-configures for the specification and the behavior registry.
+configures for the specification, the behavior registry and the Support field of
+older decisions.
 
 ## Where everything else goes
 

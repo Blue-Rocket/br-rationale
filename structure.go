@@ -18,7 +18,7 @@ var (
 	// The field names the templates define, which are the only bold text
 	// allowed outside an open item's opening sentence.
 	decisionFields = map[string]bool{
-		"Date:": true, "Status:": true, "Decision.": true, "Support.": true,
+		"Date:": true, "Status:": true, "Decision.": true,
 		"Areas:": true, "Rejected.": true, "Limits.": true, "Revisit when": true,
 	}
 	workFields = map[string]bool{"Run:": true, "Result:": true}
@@ -42,7 +42,12 @@ func (c *Checker) StructureProblems(doc string, src []byte) []string {
 	fields := map[string]bool{}
 	switch {
 	case c.decisionFile.MatchString(doc):
-		fields = decisionFields
+		for f := range decisionFields {
+			fields[f] = true
+		}
+		for _, f := range c.Cfg.Decisions.ExtraFields {
+			fields[f.Name] = true
+		}
 	case cfg.isWork(doc):
 		fields = workFields
 	}

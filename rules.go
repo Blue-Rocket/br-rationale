@@ -21,7 +21,7 @@ var (
 // test reads its sources and fails when this list and they disagree.
 var builtinRules = []string{
 	"W-09", "W-14", "W-15", "W-19", "W-20", "W-21", "W-22", "W-23", "W-24",
-	"W-10", "W-30", "W-33", "W-34", "W-37", "W-41", "W-56", "W-59", "W-65",
+	"W-10", "W-30", "W-33", "W-37", "W-41", "W-56", "W-59", "W-65",
 	"W-81", "W-84",
 }
 
@@ -76,6 +76,11 @@ func (c *Checker) RuleIndexProblems() ([]string, error) {
 	}
 	for _, w := range append(append([]WordRule{}, c.Cfg.Words.Banned...), c.Cfg.Words.Required...) {
 		cited[w.Rule] = ConfigFile
+	}
+	if c.Cfg.Decisions != nil {
+		for _, f := range c.Cfg.Decisions.ExtraFields {
+			cited[f.Rule] = ConfigFile
+		}
 	}
 	for _, f := range c.Cfg.RuleCheckFiles {
 		src, err := c.read(f)

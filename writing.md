@@ -61,7 +61,6 @@ read the paths it names.
 | W-31 | a decision's title states the decision | judgment |
 | W-32 | a decision describes only the present | judgment |
 | W-33 | a decision uses none of the history words | checked |
-| W-34 | an older entry's supporting facts each name a source | checked |
 | W-36 | **Rejected.** names only an alternative likely to be proposed again | judgment |
 | W-37 | a reversed decision becomes a tombstone | checked |
 | W-38 | a partial change rewrites the earlier entry | judgment |
@@ -291,15 +290,16 @@ serve or a service somebody must run, and the open list names that step. A statu
 read this way changes with the code, and not with the step that lets users reach the
 code.
 
-A new entry has no **Support.** An older entry that has one keeps it until somebody
-rewrites the entry. **Limits.** is rare: an entry has one only when something that
-nothing checks could hurt a reader who did not know it.
+**Limits.** is rare: an entry has one only when something that nothing checks could
+hurt a reader who did not know it. A project's rules file can define fields of its
+own, which `decisions.extra_fields` in `rationale.json` names with the template field
+each follows.
 
 W-30. An entry follows this template: a **Date:** line whose status is "active" or
 "not built" and which ends with **Areas:**, a comma-separated list of one or more areas
 from the areas file, `docs/decisions/areas.md`, then **Decision.**, an optional
 **Rejected.**, an optional **Limits.** and an optional **Revisit when**, in that
-order. An older entry may also have **Support.** after **Decision.** Omit an optional
+order, with any field the project's rules file adds in its place. Omit an optional
 field when it has nothing to hold.
 
 W-31. The title is the decision, not the topic: "`stop` finds a daemon by the
@@ -316,14 +316,6 @@ W-33. Words that describe the system as it stood when the decision was made
 ("stays", "is kept", "continues to", "already", "no longer", "used to",
 "previously", "replaced") are history whatever their tense, and an entry uses none
 of them.
-
-W-34. Every item under an older entry's **Support.** has a source, and the source is
-where the fact is kept: a decision, anything else of a kind `rationale.json` lets a
-document cite, such as a section of a specification or an entry in a registry, a file
-named in backticks, a commit, or a URL. A commit is cited as `<commit>` for its
-message, or as `<commit>:<path>` for a file as that commit holds it. If the only
-record of a fact would be the decision itself, commit it first, usually in a commit
-message under W-91, and cite that commit.
 
 W-36. **Rejected.** names an alternative only where somebody would otherwise be
 likely to propose it again, which is the test W-29 sets for a rule. An alternative
@@ -372,8 +364,7 @@ to name every exception made after it.
 
 W-39. When rewriting an entry, keep every fact, reference and number from the
 original, either in the entry or in the commit it now cites. Remove one
-only by saying in the commit message what was removed and why. An older entry
-rewritten to the current template drops its **Support.**, and the commit message says so.
+only by saying in the commit message what was removed and why.
 
 W-40. An entry records one decision. A second decision, one that has alternatives
 of its own and could be reversed without reversing the first, gets its own entry.
@@ -608,7 +599,7 @@ header.
 
 The decisions check, `CheckDecisions`, checks every decision, reading the log as
 Markdown so that a field name inside code does not count as the field. It checks
-W-30, W-33, W-34 and W-41 on each, reading each area against the areas file; for W-41
+W-30, W-33 and W-41 on each, reading each area against the areas file; for W-41
 it rejects a mention of the open list or the working-material directory, or a link to
 a ClickUp, GitHub issue, Jira or Linear task. Every tombstone, whatever its number,
 must hold only its status line. A withdrawn entry must name the decision that
@@ -618,6 +609,12 @@ holds. A removed entry must say that it was a plan, with W-53. It also checks th
 each decision file holds one decision, that its name carries that decision's number
 and a slug of its title, that no number appears twice, and that each row of the areas
 file says what its area covers.
+
+A field that `decisions.extra_fields` names is accepted after the template field it
+follows. With `sourced_list` set, it must hold a list, and each item must name a
+source: a decision, anything else `rationale.json` lets a document cite, a file named
+in backticks, a commit or a URL. Each problem with the field cites the rule the
+setting names, which the project's rules file indexes as checked.
 
 The rules check, `CheckRuleIndex`, checks that the rule indexes and the checks agree.
 Every rule in an index has a paragraph starting with its ID in the same file, and no

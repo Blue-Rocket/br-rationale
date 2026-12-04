@@ -252,8 +252,8 @@ func TestDecisionProblemsCatchesEachRule(t *testing.T) {
 	names := map[string]bool{rule + "42": true, "Enforcement": true}
 	date := "**Date:** 2026-09-23 · **Status:** active · **Areas:** rooms, sync\n\n"
 	areas := map[string]bool{"rooms": true, "sync": true}
-	support := "**Support.**\n- A fact. `84a0751:docs/x-findings.md`, \"Why it went\".\n- Another, over\n  two lines. D-001 (Go).\n\n"
-	complete := date + "**Decision.** x\n\n" + support + "**Rejected.** y\n\n**Revisit when** z.\n"
+	basis := "**Basis.**\n- A fact. `84a0751:docs/x-findings.md`, \"Why it went\".\n- Another, over\n  two lines. D-001 (Go).\n\n"
+	complete := date + "**Decision.** x\n\n" + basis + "**Rejected.** y\n\n**Revisit when** z.\n"
 	tombstone := "**Status:** withdrawn 2026-09-20. Replaced by D-126\n(words).\n"
 	// The decision that replaced the tombstone's, which holds the reason.
 	replacement := "\n\n# D-126 — R\n\n" + complete
@@ -269,17 +269,18 @@ func TestDecisionProblemsCatchesEachRule(t *testing.T) {
 		{"not built", "# D-124 — T\n\n" + strings.Replace(complete, "active", "not built", 1), nil},
 		{"no Revisit when", "# D-124 — T\n\n" + strings.Replace(complete, "\n\n**Revisit when** z.", "", 1), nil},
 		{"no Rejected", "# D-124 — T\n\n" + strings.Replace(complete, "**Rejected.** y\n\n", "", 1), nil},
-		{"no Support, as a new entry has", "# D-124 — T\n\n" + strings.Replace(complete, support, "", 1), nil},
+		{"no extra field", "# D-124 — T\n\n" + strings.Replace(complete, basis, "", 1), nil},
 		{"only a Decision", "# D-124 — T\n\n" + date + "**Decision.** x\n", nil},
 		{"no Decision", "# D-124 — T\n\n" + date + "**Rejected.** y\n", []string{"D-124 has no **Decision.**"}},
-		{"Support with no list", "# D-124 — T\n\n" + strings.Replace(complete, support, "**Support.** It is so.\n\n", 1), []string{"D-124 has **Support.** with no list"}},
+		{"an extra field with no list", "# D-124 — T\n\n" + strings.Replace(complete, basis, "**Basis.** It is so.\n\n", 1), []string{"D-124 has **Basis.** with no list of facts under it (W-501)"}},
+		{"an extra field out of order", "# D-124 — T\n\n" + strings.Replace(strings.Replace(complete, basis, "", 1), "**Revisit when** z.", "**Revisit when** z.\n\n"+basis, 1), []string{"D-124 has **Basis.** out of order"}},
 		{"superseded status", "# D-124 — T\n\n" + strings.Replace(complete, "active", "superseded by D-126", 1), []string{"D-124 has no **Date:** line whose status"}},
 		{"a date that is not one", "# D-124 — T\n\n" + strings.Replace(complete, "2026-09-23", "d", 1), []string{"D-124 has no **Date:** line whose status"}},
 		{"out of order", "# D-124 — T\n\n" + strings.Replace(complete, "**Revisit when** z.", "**Revisit when** z.\n\n**Decision.** Again.", 1), []string{"D-124 has **Decision.** out of order"}},
 		{"a field only in a code block", "# D-124 — T\n\n" + strings.Replace(complete, "**Decision.** x\n\n", "```\n**Decision.** x\n```\n\n", 1), []string{"D-124 has no **Decision.**"}},
-		{"support with no source", "# D-124 — T\n\n" + strings.Replace(complete, "D-001 (Go).", "It is so.", 1), []string{"D-124 has a support item with no source"}},
-		{"support citing a registry entry", "# D-124 — T\n\n" + strings.Replace(complete, "D-001 (Go).", "B01 (stdout).", 1), nil},
-		{"support citing a section", "# D-124 — T\n\n" + strings.Replace(complete, "D-001 (Go).", "§1.1 (reading).", 1), nil},
+		{"an item with no source", "# D-124 — T\n\n" + strings.Replace(complete, "D-001 (Go).", "It is so.", 1), []string{"D-124 has a basis item with no source: \"Another, over"}},
+		{"an item citing a registry entry", "# D-124 — T\n\n" + strings.Replace(complete, "D-001 (Go).", "B01 (stdout).", 1), nil},
+		{"an item citing a section", "# D-124 — T\n\n" + strings.Replace(complete, "D-001 (Go).", "§1.1 (reading).", 1), nil},
 		{"history word", "# D-124 — T\n\n" + strings.Replace(complete, "**Decision.** x", "**Decision.** It stays as it is.", 1), []string{"D-124 says \"stays\""}},
 		{"history word in code", "# D-124 — T\n\n" + strings.Replace(complete, "**Decision.** x", "**Decision.** Run `stays`.", 1), nil},
 		{"Limits pointing at the open list", "# D-124 — T\n\n" + strings.Replace(complete, "**Revisit when**", "**Limits.** Three questions are open in `docs/open.md`.\n\n**Revisit when**", 1), []string{"D-124 points to open work"}},
@@ -528,7 +529,8 @@ func TestTreeChecksFailOnABrokenFixture(t *testing.T) {
 		{"a decision", "docs/decisions/D-003-the-config-is-served-as-it-is-written.md", "**Areas:** config, project", "**Areas:** config, elsewhere", (*Checker).AllDecisionProblems, `D-003 names the area "elsewhere", which docs/decisions/areas.md does not list (W-30)`},
 		{"an area", "docs/decisions/areas.md", "| project | what acme is for |", "| project | |", (*Checker).AllDecisionProblems, "docs/decisions/areas.md lists project with no description of what it covers"},
 		{"a rule marked judgment", "docs/writing.md", "| W-500 | a behavior's reliance starts with what breaks | checked |", "| W-500 | a behavior's reliance starts with what breaks | judgment |", (*Checker).RuleIndexProblems, "checks/reliance_test.go.txt reports W-500, which docs/writing.md marks judgment; mark it checked"},
-		{"a rule checked by nothing", "docs/writing.md", "| W-500 |", "| W-501 |", (*Checker).RuleIndexProblems, "docs/writing.md indexes W-501 but has no paragraph starting \"W-501.\""},
+		{"a rule checked by nothing", "docs/writing.md", "| W-500 |", "| W-502 |", (*Checker).RuleIndexProblems, "docs/writing.md indexes W-502 but has no paragraph starting \"W-502.\""},
+		{"an extra field's rule indexed nowhere", "docs/writing.md", "| W-501 | a decision's **Basis.** lists facts, each with a source | checked |\n", "", (*Checker).RuleIndexProblems, "rationale.json reports W-501, which no rules file indexes"},
 		{"a rule indexed twice", "docs/writing.md", "| W-01a |", "| W-09 |", (*Checker).RuleIndexProblems, "../../writing.md and docs/writing.md both index W-09"},
 		{"an explanation", "docs/explanations/startup.md", "", "\nAs D-001 decides.\n", (*Checker).ExplanationProblems, "docs/explanations/startup.md:7: D-001: an explanation cites nothing; say what the cited entry holds instead (W-65)"},
 	}
@@ -674,6 +676,9 @@ func TestParseRefusesAnIncompleteConfiguration(t *testing.T) {
 		`{"registries": [{"name": "r", "cite": "("}]}`,
 		`{"words": {"banned": [{"pattern": "x", "message": "m"}]}}`,
 		`{"subtree": {"dir": "rationale"}}`,
+		`{"decisions": {"prefix": "D-", "dir": "d", "extra_fields": [{"name": "Basis.", "after": "Decision."}]}}`,
+		`{"decisions": {"prefix": "D-", "dir": "d", "extra_fields": [{"name": "Rejected.", "after": "Decision.", "rule": "W-501"}]}}`,
+		`{"decisions": {"prefix": "D-", "dir": "d", "extra_fields": [{"name": "Basis.", "after": "Elsewhere.", "rule": "W-501"}]}}`,
 		`{"unknown": true}`,
 	} {
 		if _, err := Parse([]byte(src)); err == nil {
@@ -781,5 +786,20 @@ func TestVersionAndChecksumsNameTheSameRelease(t *testing.T) {
 	}
 	for name := range want {
 		t.Errorf("checksums.txt has no hash for %s", name)
+	}
+}
+
+// A field the template does not define is bold that W-14 reports, unless the
+// project's configuration adds it.
+func TestAnExtraDecisionFieldIsBoldOnlyWhereConfigured(t *testing.T) {
+	src := []byte("# D-001 — T\n\n**Date:** 2026-09-20 · **Status:** active · **Areas:** config\n\n**Decision.** x\n\n**Basis.**\n- D-001 (T).\n")
+	doc := "docs/decisions/D-001-t.md"
+	if got := fixture(t, "cogmerlike").StructureProblems(doc, src); len(got) != 0 {
+		t.Errorf("with Basis. configured, got %q", got)
+	}
+	c := fixture(t, "lendinglike")
+	got := c.StructureProblems("docs/decisions/L-001-t.md", src)
+	if len(got) != 1 || !strings.Contains(got[0], `bold "Basis."`) {
+		t.Errorf("with no extra field configured, got %q", got)
 	}
 }

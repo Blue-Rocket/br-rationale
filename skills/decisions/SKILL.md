@@ -6,9 +6,10 @@ description: Find the decisions that govern an area before proposing a change to
 # Decisions
 
 The decision log holds one file for each decision. Each says what is decided and why it
-persuaded the project, and names the alternatives rejected and why. Older entries also
-hold a Support list and some hold Limits. The rejected alternatives are what stop a
-change proposing again something that was ruled out.
+persuaded the project, and names the alternatives rejected and why. Some entries also
+hold Limits, and a project's rules file can add fields of its own, which
+`decisions.extra_fields` in `rationale.json` names. The rejected alternatives are what
+stop a change proposing again something that was ruled out.
 
 ## Read the configuration
 

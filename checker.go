@@ -24,7 +24,7 @@ type Checker struct {
 	decisionFile     *regexp.Regexp // a decision's file, relative to the root
 	externals        []external
 	registries       []registry
-	supportSource    *regexp.Regexp // what a Support item names as its source (W-34)
+	itemSource       *regexp.Regexp // what an item of an extra decision field names as its source
 	projectName      *regexp.Regexp // what a pattern may not name (W-56)
 	openWork         *regexp.Regexp // open work a decision may not point to (W-41)
 	valuesOrPatterns *regexp.Regexp
@@ -121,7 +121,7 @@ func NewWithConfig(root string, cfg *Config, opts ...Option) (*Checker, error) {
 		names = append(names, r.Cite)
 	}
 	sources = append(sources, `https?://`, "`[^` ]*(/|\\.(md|go|sh|json|html))[^` ]*`")
-	c.supportSource = regexp.MustCompile(strings.Join(sources, "|"))
+	c.itemSource = regexp.MustCompile(strings.Join(sources, "|"))
 	for _, n := range cfg.ProjectNames {
 		names = append(names, `(?i)\b`+regexp.QuoteMeta(n)+`\b`)
 	}

@@ -29,16 +29,50 @@ var (
 	slugBreak      = regexp.MustCompile(`[^a-z0-9]+`)
 )
 
-// decisionOrder is the order of a decision's fields after its **Date:** line.
-var decisionOrder = []struct {
+// decisionField is a field of a decision after its **Date:** line.
+type decisionField struct {
 	name     string
 	required bool
-}{
-	{"Decision.", true},
-	{"Support.", false}, // older entries only (W-30)
-	{"Rejected.", false},
-	{"Limits.", false},
-	{"Revisit when", false},
+	extra    *ExtraField // a field the project adds, or nil
+}
+
+// templateOrder is the order of the template's fields after the **Date:** line.
+var templateOrder = []decisionField{
+	{name: "Decision.", required: true},
+	{name: "Rejected."},
+	{name: "Limits."},
+	{name: "Revisit when"},
+}
+
+// isTemplateField reports whether name is a field the decision template defines.
+func isTemplateField(name string) bool {
+	if name == "Date:" || name == "Status:" || name == "Areas:" {
+		return true
+	}
+	for _, f := range templateOrder {
+		if f.name == name {
+			return true
+		}
+	}
+	return false
+}
+
+// fieldOrder returns the order of a decision's fields, with each of the
+// project's extra fields after the template field it names.
+func (c *Checker) fieldOrder() []decisionField {
+	var order []decisionField
+	for _, f := range templateOrder {
+		order = append(order, f)
+		if c.Cfg.Decisions == nil {
+			continue
+		}
+		for i := range c.Cfg.Decisions.ExtraFields {
+			if x := &c.Cfg.Decisions.ExtraFields[i]; x.After == f.name {
+				order = append(order, decisionField{name: x.Name, extra: x})
+			}
+		}
+	}
+	return order
 }
 
 // DecisionFiles returns every decision file, relative to the root, in order of
@@ -250,6 +284,7 @@ func (c *Checker) DecisionProblems(log string, ruleNames, areas map[string]bool)
 				}
 			}
 		}
+		order := c.fieldOrder()
 		next := 0
 		for i, n := range e.body {
 			label, ok := boldOpener(n, src)
@@ -257,7 +292,7 @@ func (c *Checker) DecisionProblems(log string, ruleNames, areas map[string]bool)
 				continue
 			}
 			at := -1
-			for j, f := range decisionOrder {
+			for j, f := range order {
 				if f.name == label {
 					at = j
 				}
@@ -269,13 +304,14 @@ func (c *Checker) DecisionProblems(log string, ruleNames, areas map[string]bool)
 				report(e.id, "has **%s** out of order (W-30)", label)
 				continue
 			}
-			for _, f := range decisionOrder[next:at] {
+			for _, f := range order[next:at] {
 				if f.required {
 					report(e.id, "has no **%s** field (W-30)", f.name)
 				}
 			}
 			next = at + 1
-			if label != "Support." {
+			x := order[at].extra
+			if x == nil || !x.SourcedList {
 				continue
 			}
 			var list *ast.List
@@ -283,16 +319,17 @@ func (c *Checker) DecisionProblems(log string, ruleNames, areas map[string]bool)
 				list, _ = e.body[i+1].(*ast.List)
 			}
 			if list == nil {
-				report(e.id, "has **Support.** with no list of facts under it (W-30)")
+				report(e.id, "has **%s** with no list of facts under it (%s)", x.Name, x.Rule)
 				continue
 			}
-			for item := list.FirstChild(); item != nil; item = item.NextSibling() {
-				if s := nodeSource(item, src); !c.supportSource.MatchString(s) {
-					report(e.id, "has a support item with no source: %q (W-34)", firstWords(s))
+			item := strings.ToLower(strings.TrimRight(x.Name, ".:"))
+			for li := list.FirstChild(); li != nil; li = li.NextSibling() {
+				if s := nodeSource(li, src); !c.itemSource.MatchString(s) {
+					report(e.id, "has a %s item with no source: %q (%s)", item, firstWords(s), x.Rule)
 				}
 			}
 		}
-		for _, f := range decisionOrder[next:] {
+		for _, f := range order[next:] {
 			if f.required {
 				report(e.id, "has no **%s** field (W-30)", f.name)
 			}
