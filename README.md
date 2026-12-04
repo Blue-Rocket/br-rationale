@@ -35,11 +35,7 @@ Add the subtree at `rationale/`, from the project's root:
 
 ```sh
 git subtree add --prefix=rationale <br-rationale repository> main --squash
-rationale/scripts/record-sync.sh
 ```
-
-`record-sync.sh` writes `rationale.sync`, which names the br-rationale commit the
-subtree holds and that commit's tree. Commit it.
 
 The package is its own Go module, `github.com/Blue-Rocket/br-rationale`, so the
 project's `go.mod` points at the subtree:
@@ -83,6 +79,10 @@ directories instead, and copies them again after each update.
 Add the push hook to `.claude/settings.json`, merging `hooks/settings.json` into the
 settings the project has. Import the agent's working rules in `CLAUDE.md`, with a line
 that holds only `@rationale/agent.md`.
+
+Last, with `subtree` set in `rationale.json`, run `rationale/scripts/record-sync.sh`.
+It writes `rationale.sync`, which names the br-rationale commit the subtree holds and
+that commit's tree. Commit it with the rest.
 
 ## Configuration
 

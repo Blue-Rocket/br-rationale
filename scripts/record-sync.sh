@@ -10,7 +10,10 @@
 # names. After `git subtree push`, pass the commit the push sent, which
 # `git subtree split --prefix=<dir>` prints.
 set -euo pipefail
-read -r dir record < <(python3 -I -c 'import json; s=json.load(open("rationale.json"))["subtree"]; print(s["dir"].rstrip("/"), s["record"])')
+if ! read -r dir record < <(python3 -I -c 'import json; s=json.load(open("rationale.json"))["subtree"]; print(s["dir"].rstrip("/"), s["record"])' 2>/dev/null); then
+  echo "rationale.json at the current directory names no subtree; run this from the project's root after configuring \"subtree\"" >&2
+  exit 1
+fi
 if [ -n "$(git status --porcelain -- "$dir")" ]; then
   echo "$dir/ has changes that are not committed; commit them first" >&2
   exit 1
