@@ -14,7 +14,7 @@ and every check and skill reads it with this guide, so an ID names one rule with
 project. IDs here are grouped by section, with gaps, and are never renumbered. A
 number below W-100 that this index does not list is never given to a new rule here,
 because a project's rules file may hold it. W-100 is retired and names no rule. A new
-rule here takes the next number from W-101. A project's new rule takes a number from
+rule here takes the next number from W-102. A project's new rule takes a number from
 W-500, or, where it narrows one rule here for that project, the ID of that rule with a
 letter, such as W-01a.
 
@@ -95,6 +95,7 @@ read the paths it names.
 | <a id="index-w-86"></a>[W-86](#w-86) | the specification names no field | judgment |
 | <a id="index-w-90"></a>[W-90](#w-90) | the form of a commit message | judgment |
 | <a id="index-w-91"></a>[W-91](#w-91) | a commit that records evidence says how it was run | judgment |
+| <a id="index-w-101"></a>[W-101](#w-101) | a commit message states a rule's substance, never its ID | judgment |
 
 ## The reader
 
@@ -659,6 +660,15 @@ W-91. A commit that records evidence for a decision to cite says, in its message
 in a file it adds, when the run happened and on what machines and versions, what was
 done, enough to repeat it, what was seen, and what the run does not show. It records
 observations, never instructions: what to do about them goes in the open list.
+
+<a id="w-101" href="#index-w-101">↑ index</a>
+
+W-101. A commit message never cites a rule of this guide or of a project's rules
+file by its ID. Where a commit follows or fixes a rule, the message says what the
+rule asks, such as "a pronoun that could mean two things" or "a decision's fields
+out of order". A commit message cannot be rewritten once others hold it, and its
+reader is in `git log` without the guide open, so an ID tells them nothing there and
+would name the wrong rule if the rule ever moved to another file.
 
 ## Enforcement
 

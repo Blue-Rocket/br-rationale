@@ -204,7 +204,7 @@ file, and is never renumbered, because documents and commits cite it. The rule i
 check fails when two files index one ID.
 
 - A rule for every project lives in `writing.md`. W-100 is retired and names no rule,
-  so a new one takes the next number from W-101.
+  so a new one takes the next number from W-102.
 - A rule for the documents only one project has lives in that project's rules file. A
   rule that was project-specific when the rules were split out of that project keeps
   its number below W-100, and `writing.md` never gives that number to another rule. A
