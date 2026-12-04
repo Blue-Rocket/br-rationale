@@ -75,7 +75,7 @@ subtree is in place, and "cogmer" means cogmer's `docs/writing.md`.
 | W-82 | every requirement has a benefit | split: br-rationale and cogmer | br-rationale keeps the benefit to the user or the product owner; the privacy and decentralization sentence, citing D-115, is cogmer's W-82a |
 | W-83 | no status and no plan in the specification | br-rationale | gains W-41's sentence on the specification; `docs/open.md` is "the open list" |
 | W-84 | the specification cites no decision | br-rationale | none |
-| W-85 | a change to what the user experiences changes the specification | br-rationale | none |
+| W-85 | a change that makes the specification untrue, or adds to it, changes it in the same commit | br-rationale | narrowed: a change below the specification's grain, such as a message's wording, a page's layout or a limit's value, changes only the decision or the code |
 | W-86 | the specification names no field | br-rationale | the example is a neutral order and account |
 | W-90 | the form of a commit message | br-rationale | none |
 | W-91 | a commit that records evidence | br-rationale | `docs/open.md` is "the open list" |
@@ -117,16 +117,22 @@ older decisions.
 5. Replace the general "How we work" items in `CLAUDE.md` with `@rationale/agent.md`,
    and keep the cogmer items: the gated commit through `scripts/test-and-record.sh`,
    the words for people (W-01a), the number of participants, and "local-first".
-6. Point citations of a general rule "in `docs/writing.md`" at `rationale/writing.md`:
+6. Rewrite the `CLAUDE.md` item "A change to what the user experiences changes the
+   spec in the same commit (W-85)" to the narrower rule: a change that makes a
+   requirement in the spec untrue, or gives the user something no requirement covers
+   at the spec's grain, changes the spec in the same commit, and a change below that
+   grain, such as a message's wording, a page's layout or a limit's value, changes
+   only the decision or the code that holds it.
+7. Point citations of a general rule "in `docs/writing.md`" at `rationale/writing.md`:
    `CLAUDE.md` (W-42), `docs/CLAUDE.md`, and the working material in `docs/work/`.
    D-115 (a centralized component must trace to a disclosed tradeoff) cites "W-82 in
    `docs/writing.md`" for a compromise that benefits only its builders, which W-82a
    there covers.
-7. Rewrite the six moved tombstones whose target is now in `rationale/writing.md` to
+8. Rewrite the six moved tombstones whose target is now in `rationale/writing.md` to
    name that file, keeping each date and target: D-125 (a judgment word's marker,
    W-22), D-128 (evidence cited by its commit, W-42), D-098 (a change to what the system
    is updates the specification, W-85), D-124 (the writing test reads Markdown,
    "Enforcement"), D-126 (rules that need a reader are reviewed by a skill,
    "Enforcement"), and D-100 (each document answers one question, "Where a thing is
    written"). D-122 (the two READMEs, W-75) names `docs/writing.md`, which holds W-75.
-8. Run `go test ./cmd/cogmer -run 'TestRationale|TestCitations|TestBehaviorReliance|TestDecisionLog'`.
+9. Run `go test ./cmd/cogmer -run 'TestRationale|TestCitations|TestBehaviorReliance|TestDecisionLog'`.

@@ -91,7 +91,7 @@ read the paths it names.
 | <a id="index-w-82"></a>[W-82](#w-82) | every requirement is grounded in a benefit | judgment |
 | <a id="index-w-83"></a>[W-83](#w-83) | the specification carries no status and no plan | judgment |
 | <a id="index-w-84"></a>[W-84](#w-84) | the specification cites no decision | checked |
-| <a id="index-w-85"></a>[W-85](#w-85) | a change to what the user experiences changes the specification with it | judgment |
+| <a id="index-w-85"></a>[W-85](#w-85) | a change that makes the specification untrue, or adds to it, changes it in the same commit | judgment |
 | <a id="index-w-86"></a>[W-86](#w-86) | the specification names no field | judgment |
 | <a id="index-w-90"></a>[W-90](#w-90) | the form of a commit message | judgment |
 | <a id="index-w-91"></a>[W-91](#w-91) | a commit that records evidence says how it was run | judgment |
@@ -630,8 +630,11 @@ copies drift apart.
 
 <a id="w-85" href="#index-w-85">↑ index</a>
 
-W-85. A change to what the user experiences changes the specification in the same
-commit as the decision or the code that makes it.
+W-85. A change that makes a requirement in the specification untrue, or that gives
+the user something no requirement covers and that is at the specification's grain
+(W-84), changes the specification in the same commit as the decision or the code that
+makes it. A change below that grain, such as a message's wording, a page's layout or a
+limit's value, changes only the decision or the code that holds it.
 
 <a id="w-86" href="#index-w-86">↑ index</a>
 
